@@ -131,12 +131,10 @@ fi
 
 if [[ $PUSH -eq 1 ]]; then
   info "Pushing to $REMOTE/$BRANCH ..."
-  git push -u "$REMOTE" "$BRANCH" || die "Push failed. If it says 'Permission denied (publickey)', add
+  git push -u --follow-tags "$REMOTE" "$BRANCH" || die "Push failed. If it says 'Permission denied (publickey)', add
         ~/.ssh/id_ed25519_github.pub at https://github.com/settings/ssh/new (one time)."
-  [[ $RELEASE -eq 1 ]] && git push "$REMOTE" "$TAG"
 else
-  LATER="git push -u $REMOTE $BRANCH"
-  [[ $RELEASE -eq 1 ]] && LATER="$LATER && git push $REMOTE $TAG"
+  LATER="git push -u --follow-tags $REMOTE $BRANCH"
   warn "Not pushed (--no-push). Later: $LATER"
 fi
 
