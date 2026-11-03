@@ -1,7 +1,7 @@
 {
   "name": "Orcanos",
   "description": "A quick way to manage and edit work item, to Orcanos platform from Gmail",
-  "version": "1.0.0.271",
+  "version": "1.0.0.275",
   "manifest_version": 3,
   "background": {
     "service_worker": "background.js",
@@ -21,42 +21,34 @@
       "css": ["css/style.css"],
       "run_at": "document_end",
       "matches": [
-        "https://mail.google.com/*",
-        "http://mail.google.com/*"
+        "https://mail.google.com/*"
       ],
       "js": ["content_script.js"],
       "type": "module"
     }
   ],
   "permissions": [
-    "activeTab",
-    "scripting",
     "storage",
     "unlimitedStorage",
-    "tabs",
-    "webNavigation",
-    "webRequest",
     "clipboardRead"
   ],
   "host_permissions": [
     "https://mail.google.com/*",
-    "http://mail.google.com/*",
     "https://api.anthropic.com/*"
   ],
   "web_accessible_resources": [
     {
       "resources": [
-        "popup.html",
         "help.html",
+        "release_notes.html",
         "assets/image/hamburgerdots.svg",
         "assets/image/NCR.png",
-        "assets/orcanos-logo.png",
+        "assets/orcanos-logo-purple.png",
         "assets/ajaxloader.gif",
         "assets/fonts/Helvetica.woff",
         "assets/fonts/Becky-Medium.woff"
       ],
-      "matches": ["https://*/*"],
-      "fonts": ["*.ttf", "*.woff", "*.woff2"]
+      "matches": ["https://mail.google.com/*"]
     }
   ]
 }

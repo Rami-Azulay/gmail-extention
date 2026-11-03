@@ -3,3 +3,13 @@ node_modules/
 *.zip
 *.crx
 *.pem
+tests/.venv/
+tests/reports/*
+!tests/reports/.gitkeep
+__pycache__/
+.pytest_cache/
+tests/.last_run_fingerprint
+
+# deploy.sh output
+dist/
+.claude/settings.local.json

@@ -1,4 +1,4 @@
-// content_script.js — v1.0.0.271
+// content_script.js — v1.0.0.275
 //
 // Fixes carried forward from v31→v32:
 //   • missing `let` on activeBtn (implicit global / strict-mode crash)
@@ -89,7 +89,6 @@ let storeData      = [];
 // Both caches are cleared when the user presses the Refresh button.
 let _projectsCache  = null;  // { userId, data: [...] }
 let _workItemsCache = {};    // { [projectId]: [...] }
-let _backendVersion = null;  // cached on first settings open, cleared on refresh/logout
 
 // ── Text selection buffer ─────────────────────────────────────────────────
 // Clicking the extension panel removes focus from Gmail, clearing
@@ -126,22 +125,37 @@ let userBoxImg    = chrome.runtime.getURL("assets/image/NCR.png");
 // and inspect the "orcanosLog" key, OR paste in the console:
 //   chrome.storage.local.get(["orcanosLog"], d => console.table(JSON.parse(d.orcanosLog)))
 const LOG_MAX = 300;
+// SECURITY v1.0.0.275: keys whose values are never written to the log
+// (console or storage). Secrets are masked; bulky record payloads are dropped.
+const LOG_REDACT_KEYS = new Set(["password", "pwd", "user_pwd", "apikey", "anthropicapikey", "x-api-key", "token"]);
+const LOG_DROP_KEYS   = new Set(["rawrecord", "fields", "raw"]);
+function redactLogData(data) {
+    return JSON.stringify(data, (k, v) => {
+        const key = k.toLowerCase();
+        if (LOG_REDACT_KEYS.has(key)) return v ? "[redacted]" : v;
+        if (LOG_DROP_KEYS.has(key))   return "[omitted]";
+        return v;
+    });
+}
 function olog(level, fn, msg, data) {
+    let safeData;
+    try { safeData = data !== undefined ? redactLogData(data) : undefined; }
+    catch (_) { safeData = "[unserializable]"; }
     const entry = {
         t:    new Date().toISOString(),
         lvl:  level,          // "INFO" | "WARN" | "ERROR"
         fn,                   // calling function name
         msg,                  // human-readable description
-        data: data !== undefined ? JSON.stringify(data) : undefined,
+        data: safeData,
     };
     // Always mirror to DevTools console for live debugging
     const prefix = `[Orcanos ${level}][${fn}]`;
     // Use console.warn for all levels — console.error shows as red in the
     // extension manager (chrome://extensions) which alarms users unnecessarily.
     // True unrecoverable errors are rare; all our LOGE calls are operational.
-    if (level === "ERROR") console.warn(prefix, msg, data ?? "");
-    else if (level === "WARN")  console.warn(prefix,  msg, data ?? "");
-    else                         console.log(prefix,   msg, data ?? "");
+    if (level === "ERROR") console.warn(prefix, msg, safeData ?? "");
+    else if (level === "WARN")  console.warn(prefix,  msg, safeData ?? "");
+    else                         console.log(prefix,   msg, safeData ?? "");
 
     // Persist to storage (non-blocking)
     chrome.storage.local.get(["orcanosLog"], res => {
@@ -183,6 +197,56 @@ function getHTMLPolicy() {
         });
     }
     return _htmlPolicy;
+}
+
+// ─── escapeHtml ──────────────────────────────────────────────────────────
+// SECURITY v1.0.0.275: getHTMLPolicy() passes strings through unchanged, so
+// every untrusted value (Orcanos field data, AI output, error text, email
+// links) MUST go through escapeHtml() before being interpolated into a
+// template that reaches innerHTML. Safe in both text and "…" attribute
+// context; dataset / .value read the original string back unchanged.
+function escapeHtml(s) {
+    if (s === null || s === undefined) return "";
+    return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// ─── Trusted Orcanos host ────────────────────────────────────────────────
+// SECURITY v1.0.0.275: links found in an email are attacker-controlled.
+// Previously any host containing "orcanos.com" was accepted, so
+// "orcanos.com.evil.net" passed and its sign URL was opened as-is.
+// _trustedOrcanosOrigin is the exact origin the user logged in to (set from
+// userData.url); until it is known only https *.orcanos.com matches.
+let _trustedOrcanosOrigin = "";
+function setTrustedOrcanosOrigin(baseUrl) {
+    try { _trustedOrcanosOrigin = new URL(baseUrl).origin.toLowerCase(); }
+    catch (_) { _trustedOrcanosOrigin = ""; }
+}
+function isTrustedOrcanosUrl(u) {
+    if (_trustedOrcanosOrigin) return u.origin.toLowerCase() === _trustedOrcanosOrigin;
+    const host = u.host.toLowerCase();
+    return u.protocol === "https:" && (host === "orcanos.com" || host.endsWith(".orcanos.com"));
+}
+// Returns the URL string if it points at the trusted Orcanos origin, else "".
+function safeOrcanosUrl(href) {
+    try {
+        const u = new URL(href);
+        return isTrustedOrcanosUrl(u) ? u.href : "";
+    } catch (_) {
+        return "";
+    }
+}
+
+// ─── openExternal ────────────────────────────────────────────────────────
+// SECURITY v1.0.0.275: window.open without noopener lets the opened page
+// reach back into the Gmail tab via window.opener (reverse tabnabbing).
+function openExternal(url) {
+    if (!url) return;
+    window.open(url, "_blank", "noopener,noreferrer");
 }
 
 // ─── Fix Helvetica CORS error ─────────────────────────────────────────────
@@ -953,7 +1017,7 @@ function wireCardEvents(cardEl, allRecordsRef, loaderContainer, individualMailCo
             e.stopPropagation();
             const url = dlBtn.dataset.downloadUrl;
             LOGI("cardDownloadBtn", "Download File clicked", { url });
-            if (url) window.open(url, "_blank");
+            openExternal(safeOrcanosUrl(url));
         });
     }
 
@@ -967,14 +1031,14 @@ function wireCardEvents(cardEl, allRecordsRef, loaderContainer, individualMailCo
             const signUrl  = signBtn.dataset.signUrl;
             if (signUrl) {
                 LOGI("eSignBtn", "Opening SignDocument URL from email", { itemId, signUrl });
-                window.open(signUrl, "_blank");
+                openExternal(safeOrcanosUrl(signUrl));
             } else {
                 chrome.storage.local.get(["userData"], items => {
                     if (!items.userData) return;
                     const ud = JSON.parse(items.userData);
-                    const builtUrl = `${ud.url.replace(/\/+$/, "")}/web/async/signdocument?ItemId=${itemId}`;
+                    const builtUrl = `${ud.url.replace(/\/+$/, "")}/web/async/signdocument?ItemId=${encodeURIComponent(itemId)}`;
                     LOGI("eSignBtn", "Opening constructed sign URL", { itemId, builtUrl });
-                    window.open(builtUrl, "_blank");
+                    openExternal(builtUrl);
                 });
             }
         });
@@ -987,7 +1051,7 @@ function wireCardEvents(cardEl, allRecordsRef, loaderContainer, individualMailCo
             e.stopPropagation();
             const url = viewBtn.dataset.url;
             LOGI("viewInOrcanosBtn", "View in Orcanos clicked", { url });
-            if (url) window.open(url, "_blank");
+            openExternal(safeOrcanosUrl(url));
         });
     }
 
@@ -1219,7 +1283,8 @@ async function fetchAttachmentViaBackground(url, filename) {
 // Used by both initAddAssociatePanel and showgetDataFu.
 // ── formatLabel — colourise "(Solution)" suffix orange (module-level) ────────
 function formatLabel(text) {
-    return text.replace(/(\s*\(Solution\))$/, '<span style="color:#FF9425;font-weight:500;">$1</span>');
+    // SECURITY v1.0.0.275: labels come from the API — escape before adding markup
+    return escapeHtml(text).replace(/(\s*\(Solution\))$/, '<span style="color:#FF9425;font-weight:500;">$1</span>');
 }
 
 function wireAaCombo(triggerId, dropdownId, searchId, listId, displayId, selectEl, onSelect) {
@@ -1444,7 +1509,7 @@ function initEmailProposePanel() {
                     response => {
                         if (chrome.runtime.lastError || !response?.ok) {
                             const err = chrome.runtime.lastError?.message || response?.error || "Unknown error";
-                            pDraftCards.innerHTML = `<div class="proposePanel__error">⚠ ${err}</div>`;
+                            pDraftCards.innerHTML = `<div class="proposePanel__error">⚠ ${escapeHtml(err)}</div>`;
                             return;
                         }
 
@@ -1461,13 +1526,13 @@ function initEmailProposePanel() {
                         pDraftCards.innerHTML = [
                             `<div class="proposePanel__cardHeader">`,
                             `<span class="material-symbols-outlined" style="font-size:14px;color:#652AA5;">auto_awesome</span>`,
-                            `Proposed Actions in <em>${projName}</em>`,
+                            `Proposed Actions in <em>${escapeHtml(projName)}</em>`,
                             `</div>`,
                             ...actions.map((a, i) => [
                                 `<div class="proposeDraftCard" id="epDraftCard_${i}">`,
                                 `<div class="proposeDraftCard__tag">Proposed</div>`,
-                                `<div class="proposeDraftCard__title">${a.title}</div>`,
-                                `<div class="proposeDraftCard__desc">${a.description}</div>`,
+                                `<div class="proposeDraftCard__title">${escapeHtml(a.title)}</div>`,
+                                `<div class="proposeDraftCard__desc">${escapeHtml(a.description)}</div>`,
                                 `<div class="proposeDraftCard__typeRow">`,
                                 `<span class="proposeDraftCard__typeLabel">Record Type</span>`,
                                 `<div class="aaSearchCombo" id="epCardTypeWrap_${i}">`,
@@ -1481,13 +1546,13 @@ function initEmailProposePanel() {
                                 `</div>`,
                                 `<select id="epCardTypeSelect_${i}" style="display:none;">`,
                                 `<option value="">-- Select a type --</option>`,
-                                ...availableTypes.map(t => `<option value="${t.code}">${t.label}</option>`),
+                                ...availableTypes.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`),
                                 `</select>`,
                                 `</div></div>`,
                                 `<button class="proposeDraftCard__createBtn" id="epDraftCreate_${i}"`,
-                                `data-title="${a.title.replace(/"/g, "&quot;")}"`,
-                                `data-desc="${a.description.replace(/"/g, "&quot;")}"`,
-                                `data-project="${projectId}" disabled>`,
+                                `data-title="${escapeHtml(a.title)}"`,
+                                `data-desc="${escapeHtml(a.description)}"`,
+                                `data-project="${escapeHtml(projectId)}" disabled>`,
                                 `<span class="material-symbols-outlined" style="font-size:14px;">add_circle</span> Create`,
                                 `</button>`,
                                 `</div>`,
@@ -1815,11 +1880,11 @@ function initAddAssociatePanel() {
             chrome.storage.local.get(["lastAASelection"], storage => {
                 const last = storage.lastAASelection;
                 const liveSel = document.getElementById("projectSelect");
-                console.error("[RESTORE] last=", JSON.stringify(last), "liveSelOptions=", liveSel?.options.length, "liveSel same as sel=", liveSel === sel);
+                LOGI("restoreSelection", "Restoring last selection", { last, liveSelOptions: liveSel?.options.length, sameAsSel: liveSel === sel });
                 if (!last?.projectId || !liveSel) return;
 
                 const projectExists = [...liveSel.options].some(o => o.value === last.projectId);
-                console.error("[RESTORE] projectExists=", projectExists);
+                LOGI("restoreSelection", "Project exists check", { projectExists });
                 if (!projectExists) return;
 
                 liveSel.value = last.projectId;
@@ -1830,7 +1895,7 @@ function initAddAssociatePanel() {
                 if (projTrigger?._syncOptions) projTrigger._syncOptions();
                 const itemTypeField = document.getElementById("itemTypeField");
                 if (itemTypeField) itemTypeField.style.display = "block";
-                console.error("[RESTORE] set to:", selProj?.textContent, "typeCode:", last.itemTypeCode);
+                LOGI("restoreSelection", "Project restored", { project: selProj?.textContent, typeCode: last.itemTypeCode });
 
                 // Load item types for the restored project
                 loadItemTypesForProject(last.projectId, last.itemTypeCode || null);
@@ -3384,6 +3449,7 @@ function linksCollector() {
 
         const userData = JSON.parse(items.userData);
         const org      = (userData.organization || "").toLowerCase().trim();
+        setTrustedOrcanosOrigin(userData.url);
 
         LOGI("linksCollector", "User org from storage", { org, url: userData.url });
 
@@ -3400,7 +3466,9 @@ function linksCollector() {
                 try {
                     if (!a.href) return;
                     const u = new URL(a.href);
-                    if (!u.host.toLowerCase().includes("orcanos.com")) return;
+                    // SECURITY v1.0.0.275: exact origin match — substring
+                    // "orcanos.com" accepted look-alike hosts.
+                    if (!isTrustedOrcanosUrl(u)) return;
 
                     // Extract the virtual-dir segment from pathname
                     // URL: https://app.orcanos.com/orcanosdemo/web/424/QPackItems/View?Item=DEFECT&ItemId=33592
@@ -3682,17 +3750,17 @@ function buildCardHtml(e) {
         return `<div class="mailBoxContainer mailBoxContainer--locked" data-locked="true">
             <div class="mailBox_inner mailBox_inner--locked">
                 <div class="cardBody">
-                    <div class="cardLine cardLine--id"><span class="cardTypeId">${itemType} - ${e.Data.Id ?? ""}</span></div>
-                    <div class="cardLine cardLine--name"><span class="cardName">${itemName}</span></div>
-                    <div class="cardLine cardLine--status"><span class="cardStatusLabel">Status:</span><span class="cardStatusValue">${itemStatus}</span></div>
+                    <div class="cardLine cardLine--id"><span class="cardTypeId">${escapeHtml(itemType)} - ${escapeHtml(e.Data.Id)}</span></div>
+                    <div class="cardLine cardLine--name"><span class="cardName">${escapeHtml(itemName)}</span></div>
+                    <div class="cardLine cardLine--status"><span class="cardStatusLabel">Status:</span><span class="cardStatusValue">${escapeHtml(itemStatus)}</span></div>
                     <div class="cardLine cardLine--badge"><span class="routingBadge__label">${badgeLabel}</span></div>
                 </div>
                 <div class="itemActionBtns">
                     <button class="itemActionBtn itemActionBtn--sign" title="e-Sign this record"
-                        data-item-id="${e.Data.Id ?? ""}" data-item-type="${itemType}" data-sign-url="${signDocUrl}">
+                        data-item-id="${escapeHtml(e.Data.Id)}" data-item-type="${escapeHtml(itemType)}" data-sign-url="${escapeHtml(safeOrcanosUrl(signDocUrl))}">
                         <span class="material-symbols-outlined">draw</span>
                     </button>
-                    <button class="itemActionBtn itemActionBtn--view" title="Show in Orcanos" data-url="${orcanosDrillUrl}">
+                    <button class="itemActionBtn itemActionBtn--view" title="Show in Orcanos" data-url="${escapeHtml(safeOrcanosUrl(orcanosDrillUrl))}">
                         <span class="material-symbols-outlined">open_in_new</span>
                     </button>
                 </div>
@@ -3701,7 +3769,7 @@ function buildCardHtml(e) {
     }
 
     const downloadBtnHtml = hasDownloadUrl
-        ? `<button class="cardDownloadBtn" data-download-url="${downloadUrl}" title="Download attached file">
+        ? `<button class="cardDownloadBtn" data-download-url="${escapeHtml(safeOrcanosUrl(downloadUrl))}" title="Download attached file">
                <span class="material-symbols-outlined">download</span> Download File
            </button>`
         : "";
@@ -3709,11 +3777,11 @@ function buildCardHtml(e) {
     return `<div class="mailBoxContainer">
         <div class="mailBox_inner">
             <div class="cardBody">
-                <div class="cardLine cardLine--id"><span class="cardTypeId">${itemType} - ${e.Data.Id ?? ""}</span></div>
-                <div class="cardLine cardLine--name"><span class="cardName">${itemName}</span></div>
+                <div class="cardLine cardLine--id"><span class="cardTypeId">${escapeHtml(itemType)} - ${escapeHtml(e.Data.Id)}</span></div>
+                <div class="cardLine cardLine--name"><span class="cardName">${escapeHtml(itemName)}</span></div>
                 <div class="cardLine cardLine--status cardLine--status-download">
                     <span class="cardStatusLabel">Status:</span>
-                    <span class="cardStatusValue">${itemStatus}</span>
+                    <span class="cardStatusValue">${escapeHtml(itemStatus)}</span>
                     ${downloadBtnHtml}
                 </div>
             </div>
@@ -3931,7 +3999,7 @@ function _showLinkData_legacy_unused(linksData) {
             if (signUrl) {
                 // Sign URL taken AS-IS from the email body per spec
                 LOGI("eSignBtn", "Opening SignDocument URL from email", { itemId, itemType, signUrl });
-                window.open(signUrl, "_blank");
+                openExternal(safeOrcanosUrl(signUrl));
             } else {
                 // Routing State = "In Work" lock — construct sign URL dynamically
                 // from the user's server URL stored at login:
@@ -3945,11 +4013,11 @@ function _showLinkData_legacy_unused(linksData) {
                     const userData  = JSON.parse(items.userData);
                     // userData.url is stored as base URL up to (not including) /web
                     const baseUrl   = userData.url.replace(/\/+$/, ""); // strip trailing slash
-                    const builtUrl  = `${baseUrl}/web/async/signdocument?ItemId=${itemId}`;
+                    const builtUrl  = `${baseUrl}/web/async/signdocument?ItemId=${encodeURIComponent(itemId)}`;
                     LOGI("eSignBtn", "Opening constructed sign URL (Routing State = In Work)", {
                         itemId, itemType, baseUrl, builtUrl,
                     });
-                    window.open(builtUrl, "_blank");
+                    openExternal(builtUrl);
                 });
             }
         });
@@ -3960,7 +4028,7 @@ function _showLinkData_legacy_unused(linksData) {
             e.stopPropagation();
             const url = btn.dataset.url;
             LOGI("viewInOrcanosBtn", "View in Orcanos clicked", { url });
-            if (url) window.open(url, "_blank");
+            openExternal(safeOrcanosUrl(url));
         });
     });
 
@@ -3970,7 +4038,7 @@ function _showLinkData_legacy_unused(linksData) {
             e.stopPropagation(); // don't trigger the card's drill-down click
             const url = btn.dataset.downloadUrl;
             LOGI("cardDownloadBtn", "Download File clicked", { url });
-            if (url) window.open(url, "_blank");
+            openExternal(safeOrcanosUrl(url));
         });
     });
 
@@ -4082,7 +4150,7 @@ function showgetDataFu(editData, collectData, item_id) {
         `<div class="userBox_inner">
             <div class="mailBoxImg"><img src="${userBoxImg}"></div>
             <div class="mailBoxTxt userInfo">
-                <h4>${itemName.substring(0, 45)}</h4>
+                <h4>${escapeHtml(itemName.substring(0, 45))}</h4>
             </div>
         </div>
         <div class="leadInfo_outer">
@@ -4152,8 +4220,8 @@ function showgetDataFu(editData, collectData, item_id) {
                             <span class="material-symbols-outlined">info</span>
                         </div>
                         <div class="userDetailsTxt_singleMail">
-                            <span class="fieldLabel">${toTitleCase(e.title) || "---"}</span>
-                            <span class="fieldValue">${e.Text ? e.Text.substring(0, 45) : "---"}</span>
+                            <span class="fieldLabel">${escapeHtml(toTitleCase(e.title)) || "---"}</span>
+                            <span class="fieldValue">${e.Text ? escapeHtml(e.Text.substring(0, 45)) : "---"}</span>
                         </div>
                     </div>`;
                 return `
@@ -4188,13 +4256,13 @@ function showgetDataFu(editData, collectData, item_id) {
 
     // Sign button
     document.querySelectorAll("a").forEach(a => {
-        if (a.href.includes("SignDocument")) signLink = a.href;
+        if (a.href.includes("SignDocument") && safeOrcanosUrl(a.href)) signLink = a.href;
     });
 
     if (signLink) {
         signBtn.style.display = "block";
         editBtn.style.display = "none";
-        signBtn.addEventListener("click", () => window.open(signLink));
+        signBtn.addEventListener("click", () => openExternal(signLink));
     } else {
         signBtn.style.display = "none";
         editBtn.style.display = "block";
@@ -4289,7 +4357,7 @@ function showgetDataFu(editData, collectData, item_id) {
                         if (chrome.runtime.lastError || !response?.ok) {
                             const err = chrome.runtime.lastError?.message || response?.error || "Unknown error";
                             LOGE("summarizeRecord", "Summary failed", { err });
-                            aiSummaryContent.innerHTML = `<span class="aiSummaryBox__error">⚠ ${err}</span>`;
+                            aiSummaryContent.innerHTML = `<span class="aiSummaryBox__error">⚠ ${escapeHtml(err)}</span>`;
                             return;
                         }
                         LOGI("summarizeRecord", "Summary received", { length: response.summary.length });
@@ -4300,7 +4368,7 @@ function showgetDataFu(editData, collectData, item_id) {
                                 </svg>
                                 AI Summary
                             </div>
-                            <div class="aiSummaryBox__text">${response.summary}</div>`;
+                            <div class="aiSummaryBox__text">${escapeHtml(response.summary)}</div>`;
                     }
                 );
             });
@@ -4454,7 +4522,7 @@ function showgetDataFu(editData, collectData, item_id) {
                                 const err = chrome.runtime.lastError?.message || response?.error || "Unknown error";
                                 LOGE("proposeActions", "Proposal failed", { err });
                                 pDraftCards.innerHTML =
-                                    `<div class="proposePanel__error">⚠ ${err}</div>`;
+                                    `<div class="proposePanel__error">⚠ ${escapeHtml(err)}</div>`;
                                 return;
                             }
 
@@ -4475,13 +4543,13 @@ function showgetDataFu(editData, collectData, item_id) {
                             pDraftCards.innerHTML = `
                                 <div class="proposePanel__cardHeader">
                                     <span class="material-symbols-outlined" style="font-size:14px;color:#652AA5;">auto_awesome</span>
-                                    Proposed Actions in <em>${pProjSel.options[pProjSel.selectedIndex]?.textContent}</em>
+                                    Proposed Actions in <em>${escapeHtml(pProjSel.options[pProjSel.selectedIndex]?.textContent)}</em>
                                 </div>
                                 ${actions.map((a, i) => `
                                 <div class="proposeDraftCard" id="draftCard_${i}">
                                     <div class="proposeDraftCard__tag">Proposed</div>
-                                    <div class="proposeDraftCard__title">${a.title}</div>
-                                    <div class="proposeDraftCard__desc">${a.description}</div>
+                                    <div class="proposeDraftCard__title">${escapeHtml(a.title)}</div>
+                                    <div class="proposeDraftCard__desc">${escapeHtml(a.description)}</div>
                                     <div class="proposeDraftCard__typeRow">
                                         <span class="proposeDraftCard__typeLabel">Record Type</span>
                                         <div class="aaSearchCombo" id="cardTypeWrap_${i}">
@@ -4496,14 +4564,14 @@ function showgetDataFu(editData, collectData, item_id) {
                                                 <div class="msCheckList aaComboList" id="cardTypeList_${i}"></div>
                                             </div>
                                             <select id="cardTypeSelect_${i}" style="display:none;">
-                                                ${availableTypes.map(t => `<option value="${t.code}">${t.label}</option>`).join("")}
+                                                ${availableTypes.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`).join("")}
                                             </select>
                                         </div>
                                     </div>
                                     <button class="proposeDraftCard__createBtn" id="draftCreate_${i}"
-                                        data-title="${a.title.replace(/"/g,"&quot;")}"
-                                        data-desc="${a.description.replace(/"/g,"&quot;")}"
-                                        data-project="${projectId}"
+                                        data-title="${escapeHtml(a.title)}"
+                                        data-desc="${escapeHtml(a.description)}"
+                                        data-project="${escapeHtml(projectId)}"
                                         disabled>
                                         <span class="material-symbols-outlined" style="font-size:14px;">add_circle</span>
                                         Create
@@ -4603,7 +4671,7 @@ function showgetDataFu(editData, collectData, item_id) {
             const itemMeta = newItemArray.find(d => String(d.ItemId) === String(item_id));
             if (itemMeta?.Url) {
                 LOGI("viewCrm", "Opening item URL from newItemArray", { url: itemMeta.Url });
-                window.open(itemMeta.Url, "_blank");
+                openExternal(safeOrcanosUrl(itemMeta.Url));
                 return;
             }
 
@@ -4613,7 +4681,7 @@ function showgetDataFu(editData, collectData, item_id) {
                 const recentEntry = recentList.find(r => String(r.itemId) === String(item_id));
                 if (recentEntry?.itemUrl) {
                     LOGI("viewCrm", "Opening item URL from recentItems", { url: recentEntry.itemUrl });
-                    window.open(recentEntry.itemUrl, "_blank");
+                    openExternal(safeOrcanosUrl(recentEntry.itemUrl));
                     return;
                 }
 
@@ -4632,7 +4700,7 @@ function showgetDataFu(editData, collectData, item_id) {
                         ? `${ud.url.replace(/\/+$/, "")}/web/${fbVerId}/items/view?Item=${itemType}&ItemId=${item_id}`
                         : `${ud.url.replace(/\/+$/, "")}/web/items/view?Item=${itemType}&ItemId=${item_id}`;
                     LOGI("viewCrm", "Opening constructed item URL", { url: built, fbVerId, itemType, item_id });
-                    window.open(built, "_blank");
+                    openExternal(built);
                     return;
                 }
 
@@ -4646,7 +4714,7 @@ function showgetDataFu(editData, collectData, item_id) {
                         const params = new URLSearchParams(new URL(a.href).search);
                         if (params.get("Item") && params.get("ItemId")) {
                             if (String(params.get("ItemId").trim()) === String(item_id)) {
-                                window.open(a.href, "_blank");
+                                openExternal(safeOrcanosUrl(a.href));
                             }
                         }
                     } catch (_) {}
@@ -4696,19 +4764,19 @@ function createEditForm(selectedData) {
 
                 if (e.type === "date") {
                     finalElem += `<div class="searchformfld">
-                        <input type="date" class="inputTextFields textFields ${e.ws_edit_col_name}"
-                            id="${e.ws_edit_col_name}" name="textFields"
-                            value="${e.Text && dateVal ? dateVal : ""}">
-                        <label for="textFields">${toTitleCase(e.title)}</label>
+                        <input type="date" class="inputTextFields textFields ${escapeHtml(e.ws_edit_col_name)}"
+                            id="${escapeHtml(e.ws_edit_col_name)}" name="textFields"
+                            value="${e.Text && dateVal ? escapeHtml(dateVal) : ""}">
+                        <label for="textFields">${escapeHtml(toTitleCase(e.title))}</label>
                     </div>`;
                 }
 
                 if (e.type === "text") {
                     finalElem += `<div class="searchformfld">
-                        <input type="text" class="inputTextFields textFields ${e.ws_edit_col_name}"
-                            id="${e.ws_edit_col_name}" name="textFields"
-                            value="${e.Text ? e.Text : ""}">
-                        <label for="textFields">${toTitleCase(e.title)}</label>
+                        <input type="text" class="inputTextFields textFields ${escapeHtml(e.ws_edit_col_name)}"
+                            id="${escapeHtml(e.ws_edit_col_name)}" name="textFields"
+                            value="${escapeHtml(e.Text)}">
+                        <label for="textFields">${escapeHtml(toTitleCase(e.title))}</label>
                     </div>`;
                 }
 
@@ -4721,15 +4789,15 @@ function createEditForm(selectedData) {
                                        e.ws_edit_col_name === "site_id";
                     const currentVal = e.Text ?? "";
 
-                    finalElem += `<div class="salutationDropdown cbSearchContainer" id="cbWrap_${e.ws_edit_col_name}">
-                        <label>${toTitleCase(e.title)}</label>
+                    finalElem += `<div class="salutationDropdown cbSearchContainer" id="cbWrap_${escapeHtml(e.ws_edit_col_name)}">
+                        <label>${escapeHtml(toTitleCase(e.title))}</label>
                         <div class="cbTrigger" tabindex="0"
-                            data-field="${e.ws_edit_col_name}"
-                            data-value="${useCode ? (sortedOpts.find(o => o.label === currentVal)?.code ?? "") : currentVal}">
-                            <span class="cbDisplay">${currentVal || "— select —"}</span>
+                            data-field="${escapeHtml(e.ws_edit_col_name)}"
+                            data-value="${escapeHtml(useCode ? (sortedOpts.find(o => o.label === currentVal)?.code ?? "") : currentVal)}">
+                            <span class="cbDisplay">${escapeHtml(currentVal) || "— select —"}</span>
                             <span class="material-symbols-outlined cbChevron">expand_more</span>
                         </div>
-                        <div class="cbDropdown" id="cbDrop_${e.ws_edit_col_name}">
+                        <div class="cbDropdown" id="cbDrop_${escapeHtml(e.ws_edit_col_name)}">
                             <div class="msSearchWrap">
                                 <input type="text" class="msSearchInput cbSearchInput"
                                     placeholder="🔍 Type to filter…"
@@ -4742,24 +4810,24 @@ function createEditForm(selectedData) {
                                 ${sortedOpts.map(opt => {
                                     const val  = useCode ? opt.code : opt.label;
                                     const sel  = opt.label === currentVal ? "cbOptionSelected" : "";
-                                    return `<div class="cbOption ${sel}" data-value="${val}" data-label="${opt.label}">
-                                        ${opt.label}
+                                    return `<div class="cbOption ${sel}" data-value="${escapeHtml(val)}" data-label="${escapeHtml(opt.label)}">
+                                        ${escapeHtml(opt.label)}
                                     </div>`;
                                 }).join("")}
                             </div>
                         </div>
                         <input type="hidden"
-                            class="salutation simpleDrodownData ${e.ws_edit_col_name}"
-                            id="${e.ws_edit_col_name}"
-                            value="${useCode ? (sortedOpts.find(o => o.label === currentVal)?.code ?? "") : currentVal}">
+                            class="salutation simpleDrodownData ${escapeHtml(e.ws_edit_col_name)}"
+                            id="${escapeHtml(e.ws_edit_col_name)}"
+                            value="${escapeHtml(useCode ? (sortedOpts.find(o => o.label === currentVal)?.code ?? "") : currentVal)}">
                     </div>`;
                 }
 
                 if (e.type === "multiline") {
                     finalElem += `<div class="searchformfld textareaBox">
-                        <textarea class="textFields multilineTextFields ${e.ws_edit_col_name}"
-                            id="${e.ws_edit_col_name}" name="textFields" rows="4">${e.Text ?? ""}</textarea>
-                        <label for="textFields">${toTitleCase(e.title)}</label>
+                        <textarea class="textFields multilineTextFields ${escapeHtml(e.ws_edit_col_name)}"
+                            id="${escapeHtml(e.ws_edit_col_name)}" name="textFields" rows="4">${escapeHtml(e.Text)}</textarea>
+                        <label for="textFields">${escapeHtml(toTitleCase(e.title))}</label>
                     </div>`;
                 }
 
@@ -4770,19 +4838,19 @@ function createEditForm(selectedData) {
                     );
                     const selectedVals = (e.Text ?? "").split(",").map(s => s.trim()).filter(Boolean);
 
-                    finalElem += `<div class="multiDropdownContainer" id="mdc_${e.ws_edit_col_name}">
-                        <label>${toTitleCase(e.title)}</label>
+                    finalElem += `<div class="multiDropdownContainer" id="mdc_${escapeHtml(e.ws_edit_col_name)}">
+                        <label>${escapeHtml(toTitleCase(e.title))}</label>
                         <div class="customCombobox">
                             <input type="text" id="inputCheckbox${index}"
-                                class="${e.ws_edit_col_name} msSelectedDisplay"
-                                data-field="${e.ws_edit_col_name}"
-                                value="${selectedVals.join(", ")}"
+                                class="${escapeHtml(e.ws_edit_col_name)} msSelectedDisplay"
+                                data-field="${escapeHtml(e.ws_edit_col_name)}"
+                                value="${escapeHtml(selectedVals.join(", "))}"
                                 readonly
                                 placeholder="— select —">
                             <span class="material-symbols-outlined">expand_more</span>
                         </div>
                         <div class="optionsContainer divOptions checkBoxContainer_outer multiLineOnChange"
-                            id="${e.ws_edit_col_name}">
+                            id="${escapeHtml(e.ws_edit_col_name)}">
                             <div class="msSearchWrap">
                                 <input type="text"
                                     class="msSearchInput"
@@ -4796,11 +4864,11 @@ function createEditForm(selectedData) {
                                 const checked  = selectedVals.includes(val) ? "checked" : "";
                                 return `<div class="checkBox_inner">
                                     <input type="checkbox"
-                                        class="${e.ws_edit_col_name}_checked"
-                                        name="${e.ws_edit_col_name}"
-                                        id="${e.ws_edit_col_name}"
-                                        value="${val}" ${checked}>
-                                    <label>${opt.label}</label>
+                                        class="${escapeHtml(e.ws_edit_col_name)}_checked"
+                                        name="${escapeHtml(e.ws_edit_col_name)}"
+                                        id="${escapeHtml(e.ws_edit_col_name)}"
+                                        value="${escapeHtml(val)}" ${checked}>
+                                    <label>${escapeHtml(opt.label)}</label>
                                 </div>`;
                             }).join("")}
                             </div>
@@ -5194,7 +5262,7 @@ async function loginPopup() {
                         <button id="backBtn">
                             <span class="material-symbols-outlined">keyboard_backspace</span>
                         </button>
-                        <img src="${chrome.runtime.getURL('assets/orcanos-logo.png')}"
+                        <img src="${chrome.runtime.getURL('assets/orcanos-logo-purple.png')}"
                              class="headerLogo" alt="Orcanos" title="Orcanos">
                     </div>
                     <div class="dFlex">
@@ -5204,10 +5272,10 @@ async function loginPopup() {
                                     <span class="material-symbols-outlined">more_vert</span>
                                 </div>
                                 <div class="dropdown">
-                                    <button type="button" class="dropdownMenu" id="settings">Settings</button>
-                                    <button type="button" class="dropdownMenu" id="searchRecords" disabled>Search Records</button>
-                                    <button type="button" class="dropdownMenu" id="refreshBtn">Refresh</button>
-                                    <button type="button" class="dropdownMenu" id="manageAddOn" disabled>Manage add-on</button>
+                                    <button type="button" class="dropdownMenu" id="settings"><span class="material-symbols-outlined">settings</span>Settings</button>
+                                    <button type="button" class="dropdownMenu" id="searchRecords" disabled><span class="material-symbols-outlined">search</span>Search records</button>
+                                    <button type="button" class="dropdownMenu" id="refreshBtn"><span class="material-symbols-outlined">refresh</span>Refresh</button>
+                                    <button type="button" class="dropdownMenu" id="manageAddOn" disabled><span class="material-symbols-outlined">extension</span>Manage add-on</button>
                                 </div>
                             </div>
                         </div>
@@ -5286,7 +5354,13 @@ async function loginPopup() {
                     </div>
                     <!-- Add & Associate panel — shown only when no Orcanos items found -->
                     <div class="addAssociatePanel" style="display:none;">
-                        <p class="addAssociateMsg">No Orcanos items found in this email.</p>
+                        <div class="addAssociateEmpty">
+                            <div class="addAssociateEmpty__icon">
+                                <span class="material-symbols-outlined">mail</span>
+                            </div>
+                            <p class="addAssociateEmpty__title">No linked items yet</p>
+                            <p class="addAssociateMsg">This email isn't associated with any Orcanos record. Create one or link an existing record.</p>
+                        </div>
                         <div class="addAssociateField">
                             <label class="aaLabel">Project</label>
                             <div class="aaSearchCombo" id="projectComboWrap">
@@ -5306,7 +5380,7 @@ async function loginPopup() {
                             </div>
                         </div>
                         <div class="addAssociateField" id="itemTypeField" style="display:none;">
-                            <label class="aaLabel">Record Type</label>
+                            <label class="aaLabel">Record type</label>
                             <div class="aaSearchCombo" id="itemTypeComboWrap">
                                 <div class="aaComboTrigger" id="itemTypeComboTrigger" tabindex="0">
                                     <span class="aaComboDisplay" id="itemTypeComboDisplay">— Select a record type —</span>
@@ -5327,6 +5401,7 @@ async function loginPopup() {
                             <span class="material-symbols-outlined">add_link</span>
                             Add &amp; Associate
                         </button>
+                        <div class="aaOrDivider"><span>or</span></div>
                         <button id="clipAddBtn" class="addAssociateBtn clipAddBtn" style="display:none;">
                             <span class="material-symbols-outlined">content_paste</span>
                             Clip &amp; Add
@@ -5360,7 +5435,7 @@ async function loginPopup() {
                         <!-- Update Existing Record -->
                         <button id="updateExistingBtn" class="addAssociateBtn updateExistingBtn">
                             <span class="material-symbols-outlined">upload_file</span>
-                            Update Existing Record
+                            Update existing record
                         </button>
                         <div id="updateExistingPanel" class="updateExistingPanel" style="display:none;">
                             <div class="clipAddField">
@@ -5402,57 +5477,55 @@ async function loginPopup() {
                 </div>
                 <div class="successPageContainer"></div>
                 <div class="container settingsPageContainer">
-                    <div class="userDetails_outer" style="cursor:default;">
-                        <div class="userDetails_inner settingContainer">
+                    <h2 class="settingsTitle">Settings</h2>
+                    <div class="settingsSectionLabel">Account</div>
+                    <div class="userDetails_outer settingsCard">
+                        <div class="userDetails_inner">
                             <div class="userDetailsIcon">
-                                <span class="material-symbols-outlined"
-                                    style="color:rgb(82,151,216);cursor:default;">settings</span>
-                            </div>
-                            <div><h4>Settings</h4></div>
-                        </div>
-                        <div class="userDetails_inner" style="cursor:default;">
-                            <div class="userDetailsIcon">
-                                <span class="material-symbols-outlined"
-                                    style="color:rgb(82,151,216);cursor:default;font-size:30px;">person</span>
+                                <span class="material-symbols-outlined">person</span>
                             </div>
                             <div><h5>Logged in as</h5><h4 id="userId"></h4></div>
                         </div>
-                        <div class="userDetails_inner" style="cursor:default;">
+                        <div class="userDetails_inner">
                             <div class="userDetailsIcon">
-                                <span class="material-symbols-outlined"
-                                    style="color:rgb(82,151,216);cursor:default;font-size:30px;">corporate_fare</span>
+                                <span class="material-symbols-outlined">corporate_fare</span>
                             </div>
                             <div>
-                                <h5>Current Organization</h5>
+                                <h5>Organization</h5>
                                 <h4 id="currOrganisation"></h4>
                             </div>
                         </div>
                     </div>
                     <div class="apiKeySection">
-                        <label class="apiKeyLabel">
-                            <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;color:#652AA5;">smart_toy</span>
-                            Anthropic API Key
-                            <span class="apiKeyHint">(for Clip &amp; Add AI titles)</span>
-                        </label>
+                        <label class="apiKeyLabel" for="anthropicApiKeyInput">Anthropic API key</label>
+                        <span class="apiKeyHint">Used for Clip &amp; Add AI titles</span>
                         <div class="apiKeyInputWrapper">
                             <input id="anthropicApiKeyInput" class="apiKeyInput"
                                    type="password" placeholder="sk-ant-…" autocomplete="off" />
-                            <button id="apiKeyToggleBtn" class="apiKeyToggleBtn" title="Show/hide">
-                                <span class="material-symbols-outlined" style="font-size:16px;">visibility</span>
+                            <button id="apiKeyToggleBtn" class="apiKeyToggleBtn" title="Show/hide" aria-label="Show or hide key">
+                                <span class="material-symbols-outlined">visibility</span>
                             </button>
                         </div>
-                        <button id="apiKeySaveBtn" class="apiKeySaveBtn">Save Key</button>
+                        <button id="apiKeySaveBtn" class="apiKeySaveBtn">Save key</button>
                         <p id="apiKeyStatus" class="apiKeyStatus"></p>
                     </div>
-                    <hr class="settingsDivider" />
-                    <div class="otherOptions">
-                        <div id="getHelpBtn">GET HELP</div>
-                        <div id="feedBack">GIVE FEEDBACK</div>
-                        <div id="logoutBtn">LOG OUT</div>
+                    <div class="settingsSectionLabel">Support</div>
+                    <div class="otherOptions settingsCard">
+                        <button type="button" id="getHelpBtn">
+                            <span class="material-symbols-outlined">help</span>Get help
+                        </button>
+                        <button type="button" id="feedBack">
+                            <span class="material-symbols-outlined">chat_bubble</span>Give feedback
+                        </button>
+                        <button type="button" id="logoutBtn">
+                            <span class="material-symbols-outlined">logout</span>Log out
+                        </button>
                     </div>
-                    <div class="version">
-                        <p>Extension: <strong>${chrome.runtime.getManifest().version}</strong></p>
-                        <p>Backend: <strong><span id="backendVersionLabel">…</span></strong></p>
+                    <div class="versionBar">
+                        <span class="versionPill" title="Installed version">v${chrome.runtime.getManifest().version}</span>
+                        <a id="releaseNotesLink" class="releaseNotesLink" href="#" title="See what changed in each release">
+                            <span class="material-symbols-outlined">new_releases</span>What's new
+                        </a>
                     </div>
                 </div>
                 <div class="individualMailContainer">
@@ -5566,29 +5639,6 @@ async function loginPopup() {
 
                 backHistory = backHistory.filter(i => i !== "settingsPageContainer");
                 backHistory.push("settingsPageContainer");
-
-                // Fetch backend version
-																	   
-															   
-                const labelEl = document.getElementById("backendVersionLabel");
-                if (labelEl) {
-                    if (_backendVersion) {
-                        labelEl.textContent = _backendVersion;
-                    } else {
-                        labelEl.textContent = "…";
-                        fetch("https://orcanoschromeextension-v2.onrender.com/version")
-                            .then(r => r.json())
-                            .then(data => {
-                                _backendVersion = data.version || "unknown";
-                                labelEl.textContent = _backendVersion;
-																										  
-                            })
-										  
-                            .catch(() => { labelEl.textContent = "unavailable"; });
-																					
-							   
-                    }
-                }
 
                 // ── API key Save button ───────────────────────────────────
                 const apiKeySaveBtn = document.getElementById("apiKeySaveBtn");
@@ -5735,12 +5785,12 @@ async function loginPopup() {
                             ? r.itemName.substring(0, 30) + (r.itemName.length > 30 ? "…" : "")
                             : "—";
                         return `<li class="recentDropdown__item"
-                            data-itemid="${r.itemId}"
-                            data-itemtype="${r.itemType}"
-                            data-itemkey="${r.itemKey}"
-                            data-itemurl="${r.itemUrl || ""}">
-                            <span class="recentDropdown__key">${r.itemKey}</span>
-                            <span class="recentDropdown__name">${displayName}</span>
+                            data-itemid="${escapeHtml(r.itemId)}"
+                            data-itemtype="${escapeHtml(r.itemType)}"
+                            data-itemkey="${escapeHtml(r.itemKey)}"
+                            data-itemurl="${escapeHtml(r.itemUrl)}">
+                            <span class="recentDropdown__key">${escapeHtml(r.itemKey)}</span>
+                            <span class="recentDropdown__name">${escapeHtml(displayName)}</span>
                         </li>`;
                     }).join("");
 
@@ -5894,11 +5944,17 @@ async function loginPopup() {
                 }
             });
 
+            // What's new — opens the release notes page in a new tab
+            document.getElementById("releaseNotesLink")?.addEventListener("click", e => {
+                e.preventDefault();
+                openExternal(chrome.runtime.getURL("release_notes.html"));
+            });
+
             // Get Help — opens the built-in help page in a new tab
             if (getHelpBtn) {
                 getHelpBtn.addEventListener("click", () => {
                     const helpUrl = chrome.runtime.getURL("help.html");
-                    window.open(helpUrl, "_blank");
+                    openExternal(helpUrl);
                 });
             }
 
@@ -5918,8 +5974,8 @@ async function loginPopup() {
                         if (subj) subj.value = "Orcanos for Gmail";
                         if (body) body.innerHTML = `
                             <div>Hi Team,</div><br>
-                            <div>Orcanos account user: ${collectData?.username}</div>
-                            <div>Orcanos URL: ${collectData?.url}</div><br>
+                            <div>Orcanos account user: ${escapeHtml(collectData?.username)}</div>
+                            <div>Orcanos URL: ${escapeHtml(collectData?.url)}</div><br>
                             <div>Regards,</div>`;
                     }
                 }, 1000);
@@ -5962,8 +6018,10 @@ async function loginPopup() {
                 });
                 _projectsCache  = null;
                 _workItemsCache = {};
-                _backendVersion = null;
-                chrome.storage.local.remove(["userData"]);
+                _trustedOrcanosOrigin = "";
+                // SECURITY v1.0.0.275: also clear per-user data, not just credentials.
+                // anthropicApiKey is a device setting and is kept (remove in Settings).
+                chrome.storage.local.remove(["userData", "orcanosLog", "recentItems", "lastAASelection"]);
             });
 
             // Close
@@ -6033,7 +6091,11 @@ async function loginPopup() {
                     return;
                 }
                 const validHosts = ["app.orcanos.com", "us.orcanos.com", "eu.orcanos.com", "il.orcanos.com"];
-                const hasValidHost = validHosts.some(h => urlLower.includes(h));
+                // SECURITY v1.0.0.275: exact host match — substring matching let
+                // "app.orcanos.com.evil.net" through, sending credentials there.
+                let urlHost = "";
+                try { urlHost = new URL(url).host.toLowerCase(); } catch (_) {}
+                const hasValidHost = validHosts.includes(urlHost);
                 if (!hasValidHost) {
                     errorSpan.textContent = "URL must be an Orcanos address (app.orcanos.com, us.orcanos.com, eu.orcanos.com …)";
                     return;
@@ -6116,6 +6178,7 @@ async function loginPopup() {
                             organization: userData.organization,
                             url:          userData.url,
                         });
+                        setTrustedOrcanosOrigin(userData.url);
                         chrome.storage.local.set({ userData: JSON.stringify(userData) });
                         successPageContainer.style.display = "none";
                         linksCollector();
@@ -6349,6 +6412,9 @@ async function loginPopup() {
             LOGI("loginPopup", "Sidebar not yet in DOM — checking storage before injecting");
             chrome.storage.local.get(["userData", "hidePage"], items => {
                 LOGI("loginPopup", "Storage check result", { hasUserData: !!items.userData, hidePage: items.hidePage });
+                if (items.userData) {
+                    try { setTrustedOrcanosOrigin(JSON.parse(items.userData).url); } catch (_) {}
+                }
                 if (items.userData && items.hidePage === "show") {
                     LOGI("loginPopup", "User logged in + sidebar visible — injecting + running linksCollector");
                     loginFormFun();

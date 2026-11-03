@@ -87,8 +87,9 @@ html,
   display: flex;
   grid-gap: 10px;
   align-items: center;
-  background: #652AA5;
-  color: white;
+  background: #FFFFFF;
+  color: #5F596B;
+  border-bottom: 1px solid #ECE9F1;
   padding: 0 8px;
   height: 56px;
   min-height: 56px;
@@ -117,7 +118,7 @@ html,
 }
 
 /* ── Header action buttons — unified transparent style ───────────────────
-   All buttons in the purple header: transparent at rest, dark purple on hover.
+   All buttons in the white header: transparent at rest, light lavender on hover.
    Applies to: close (×), back (←), refresh, recent items (🕐), menu (⋮)  */
 #closeBtn,
 #backBtn,
@@ -128,11 +129,11 @@ html,
   display:       grid;
   place-items:   center;
   border:        none;
-  border-radius: 50%;
-  color:         white;
+  border-radius: 8px;
+  color:         #5F596B;
   background:    transparent;
-  width:         28px;
-  height:        28px;
+  width:         32px;
+  height:        32px;
   padding:       4px;
   margin:        auto 0;
   transition:    background 0.15s ease;
@@ -147,8 +148,8 @@ html,
 .three-dots .material-symbols-outlined {
   font-size:   20px;
   line-height: 1;
-  color:       white;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  color:       #5F596B;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
 }
 
 #closeBtn:hover,
@@ -156,7 +157,7 @@ html,
 #refreshIconBtn:hover,
 #recentItemsBtn:hover,
 .three-dots:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: #F3EFF9;
 }
 
 #closeBtn:active,
@@ -164,7 +165,7 @@ html,
 #refreshIconBtn:active,
 #recentItemsBtn:active,
 .three-dots:active {
-  background: rgba(255, 255, 255, 0.30);
+  background: #E6DDF4;
 }
 
 
@@ -197,52 +198,69 @@ html,
   outline: none;
 }
 
-#reload {
-  border-radius: 5px 5px 0 0;
-}
-
-#manageAddOn {
-  border-radius: 0 0 5px 5px;
-}
-
 .dropdown-container:hover .dropdown {
   display: block;
-  border-radius: 5px;
-  width: 180px;
-  opacity: 1;
-  z-index: 100;
-  max-height: 100vh;
-  transition: opacity 0.2s;
+  width: 200px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #ECE9F1;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(31, 26, 46, 0.12);
   z-index: 99;
-  max-height: 0.2s;
-  box-shadow: rgb(200 197 197) 0px 6px 7px 1px;
   right: 3%;
 }
 
 .dropdownMenu {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  border-radius: 20px;
+  min-height: 36px;
+  padding: 0 10px;
   border: none;
-  margin: auto;
+  border-radius: 6px;
+  background: none;
   text-align: left;
   cursor: pointer;
-  font-size: 15px;
-  color: black;
-  background: none;
-  border-radius: unset;
-  padding: 15px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1F1A2E;
+}
+
+.dropdownMenu .material-symbols-outlined {
+  font-size: 18px;
+  color: #5F596B;
 }
 
 .dropdownMenu:disabled {
-  background: #f4f4f4;
-  cursor: unset;
+  color: #A7A1B2;
+  cursor: default;
   pointer-events: none;
 }
 
+.dropdownMenu:disabled .material-symbols-outlined {
+  color: #C9C4D1;
+}
+
 .dropdownMenu:hover {
-  background: #d8d8d8;
-  font-weight: 600;
+  background: #F3EFF9;
+}
+
+/* Thin separator above Refresh */
+#refreshBtn {
+  margin-top: 4px;
+  position: relative;
+}
+
+#refreshBtn::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: #ECE9F1;
 }
 
 /* *********************************************************************** */
@@ -494,16 +512,6 @@ input {
   min-width: 270px;
 }
 
-.settingContainer {
-  min-width: 232px;
-  background: rgb(101 42 165 / 12%);
-}
-
-.settingContainer h4 {
-  color: #652AA5;
-  font-weight: 500;
-}
-
 .userDetails_inner h4 {
   margin: 0;
 }
@@ -538,21 +546,50 @@ input {
   height: auto;
 }
 
-.otherOptions {
-  padding-left: 16px;
-}
-
-.otherOptions>div {
-  cursor: pointer;
-  color: #652AA5;
+/* Support links — list rows inside a .settingsCard */
+.otherOptions>button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 1px solid #ECE9F1;
+  background: #fff;
+  color: #1F1A2E;
+  font: inherit;
+  font-size: 13.5px;
   font-weight: 500;
-  margin-top: 15px;
-  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
 }
 
-#refreshBtn {
-  border-top: 1px solid gray;
-  border-bottom: 1px solid gray;
+.otherOptions>button:last-child {
+  border-bottom: none;
+}
+
+.otherOptions>button:hover {
+  background: #F7F5FB;
+}
+
+.otherOptions>button::after {
+  content: "chevron_right";
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
+  line-height: 1;
+  color: #A7A1B2;
+  margin-left: auto;
+}
+
+.otherOptions .material-symbols-outlined {
+  font-size: 20px;
+  color: #5F596B;
+}
+
+#logoutBtn,
+#logoutBtn .material-symbols-outlined {
+  color: #B42318;
 }
 
 .errorMess {
@@ -1305,10 +1342,45 @@ input {
   /* Safari and Chrome */
 }
 
-.version>p {
-  text-align: center;
-  font-family: serif;
-  font-variant-numeric: normal;
+/* Settings footer: single version pill + "What's new" link */
+.versionBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.versionPill {
+  background: #f0e8fa;
+  color: #652AA5;
+  border: 1px solid #e0d2f2;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.releaseNotesLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #652AA5;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.releaseNotesLink:hover {
+  text-decoration: underline;
+}
+
+.releaseNotesLink .material-symbols-outlined {
+  font-size: 15px;
+  color: #FF9425;
 }
 
 /* ******** FORM ************************************************************************************************** */
@@ -1570,8 +1642,8 @@ input {
   min-height:    56px;
   padding:       0 10px;
   border-radius: 0;
-  z-index:       100;
-  background:    #652AA5;
+  /* No z-index: as a flex item it would stack above Gmail's compose dialog */
+  background:    #FFFFFF;
   width:         100%;
   box-sizing:    border-box;
 }
@@ -1635,8 +1707,73 @@ input {
 }
 
 .settingsPageContainer {
-  padding: 20px 0px 0px 0px;
+  padding: 16px 16px 24px;
   width: 100%;
+}
+
+/* ── Settings — light card layout (matches Add & Associate panel) ─────── */
+.settingsTitle {
+  margin: 4px 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1F1A2E;
+  text-align: left !important;
+}
+
+.settingsSectionLabel {
+  margin: 0 0 6px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5F596B;
+}
+
+.settingsCard {
+  border: 1px solid #ECE9F1;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+
+.settingsPageContainer .userDetails_inner {
+  min-width: 0;
+  padding: 12px;
+  gap: 12px;
+  border-bottom: 1px solid #ECE9F1;
+  cursor: default;
+}
+
+.settingsPageContainer .userDetails_inner:last-child {
+  border-bottom: none;
+}
+
+.settingsPageContainer .userDetailsIcon {
+  max-width: none;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #F3EFF9;
+  display: grid;
+  place-items: center;
+}
+
+.settingsPageContainer .userDetailsIcon .material-symbols-outlined {
+  font-size: 18px;
+  color: #652AA5;
+}
+
+.settingsPageContainer .userDetails_inner h5 {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: #6B6577;
+}
+
+.settingsPageContainer .userDetails_inner h4 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1F1A2E;
+  word-break: break-word;
 }
 
 /* .settingsPageContainer {
@@ -2041,7 +2178,7 @@ input {
   height:         12px;
   background:     #e53935;
   border-radius:  50%;
-  border:         2px solid #652AA5;
+  border:         2px solid #FFFFFF;
   opacity:        0;
   pointer-events: none;
   transition:     opacity 0.3s ease;
@@ -2058,9 +2195,9 @@ input {
   right: 44px;
   width: 240px;
   background: #fff;
-  border: 1px solid #e0d4f5;
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(101,42,165,0.13);
+  border: 1px solid #ECE9F1;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(31, 26, 46, 0.12);
   z-index: 500;
   overflow: hidden;
 }
@@ -2070,13 +2207,11 @@ input {
 }
 
 .recentDropdown__header {
-  padding: 9px 12px 7px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #652AA5;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid #f0e8fa;
-  text-transform: uppercase;
+  padding: 10px 12px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5F596B;
+  border-bottom: 1px solid #ECE9F1;
 }
 
 .recentDropdown__list {
@@ -2372,30 +2507,79 @@ input {
   gap: 12px;
 }
 
+/* Empty state — icon, title, one-line hint */
+.addAssociateEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 8px 8px 12px;
+}
+
+.addAssociateEmpty__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #F3EFF9;
+  color: #652AA5;
+  display: grid;
+  place-items: center;
+}
+
+.addAssociateEmpty__icon .material-symbols-outlined {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.addAssociateEmpty__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1F1A2E;
+}
+
 /* "No Orcanos items found" message */
 .addAssociateMsg {
-  font-size: 13px;
-  color: #555;
+  font-size: 12.5px;
+  color: #6B6577;
   text-align: center;
-  margin: 0 0 4px;
-  line-height: 1.5;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* "or" divider between the primary action and the secondary rows */
+.aaOrDivider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 4px;
+  font-size: 11.5px;
+  color: #6B6577;
+}
+
+.aaOrDivider::before,
+.aaOrDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ECE9F1;
 }
 
 /* Field wrapper — label + select */
 .addAssociateField {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 /* Label above each selector */
 .aaLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #652AA5;
-  padding-left: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5F596B;
+  padding-left: 1px;
 }
 
 /* ── Add & Associate searchable combobox ─────────────────────────── */
@@ -2409,7 +2593,7 @@ input {
   align-items: center;
   justify-content: space-between;
   padding: 9px 12px;
-  border: 1.5px solid #652AA5;
+  border: 1px solid #DDD8E6;
   border-radius: 8px;
   background: #fff;
   cursor: pointer;
@@ -2421,14 +2605,14 @@ input {
 
 .aaComboTrigger:focus,
 .aaComboTrigger:hover {
-  border-color: #8740D5;
-  box-shadow: 0 0 0 3px rgba(101,42,165,0.12);
+  border-color: #B9A6D9;
+  box-shadow: 0 0 0 3px rgba(101,42,165,0.10);
   outline: none;
 }
 
 .aaComboDisplay {
-  font-size: 13px;
-  color: #555;
+  font-size: 14px;
+  color: #1F1A2E;
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -2437,7 +2621,7 @@ input {
 
 .aaComboChevron {
   font-size: 18px;
-  color: #652AA5;
+  color: #6B6577;
   flex-shrink: 0;
   line-height: 1;
   transition: transform 0.2s;
@@ -2535,12 +2719,12 @@ input {
   font-weight: 600;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
-  margin-top: 8px;
-  /* Wireframe style — transparent with purple border */
-  background:   transparent;
-  color:        #652AA5;
-  border:       2px solid #652AA5;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  margin-top: 14px;
+  /* Primary — solid purple */
+  background:   #652AA5;
+  color:        #fff;
+  border:       1px solid #652AA5;
   box-shadow:   none;
 }
 
@@ -2550,15 +2734,12 @@ input {
 }
 
 .addAssociateBtn:hover {
-  background:  linear-gradient(135deg, #652AA5 0%, #8740D5 100%);
-  color:       #fff;
-  box-shadow:  0 5px 14px rgba(101,42,165,0.35);
-  transform:   translateY(-1px);
-  border-color: transparent;
+  background:   #561F93;
+  border-color: #561F93;
 }
 
 .addAssociateBtn:active {
-  transform: translateY(0);
+  background:   #4A1A80;
 }
 
 .addAssociateBtn:disabled {
@@ -2567,37 +2748,46 @@ input {
   transform: none;
 }
 
-/* ── Clip & Add — teal wireframe ─────────────────────────────────────────── */
-.clipAddBtn {
-  background:   transparent !important;
-  color:        #126b5e !important;
-  border:       2px solid #1a8a7a !important;
-  box-shadow:   none !important;
-  margin-top:   6px !important;
+/* ── Secondary actions (Clip & Add, Propose, Update existing) — list rows ── */
+.clipAddBtn,
+.emailProposeBtn,
+.updateExistingBtn {
+  background:      #fff !important;
+  color:           #1F1A2E !important;
+  border:          1px solid #ECE9F1 !important;
+  border-radius:   10px;
+  box-shadow:      none !important;
+  margin-top:      8px !important;
+  min-height:      48px;
+  padding:         0 12px;
+  justify-content: flex-start;
+  gap:             10px;
+  font-size:       13.5px;
+  font-weight:     500;
+  letter-spacing:  0;
 }
-.clipAddBtn:hover {
-  background:  linear-gradient(to bottom, #1a8a7a 0%, #126b5e 100%) !important;
-  color:       #fff !important;
-  border-color: transparent !important;
-  box-shadow:  0 5px 14px rgba(26,138,122,0.35) !important;
+.clipAddBtn .material-symbols-outlined,
+.updateExistingBtn .material-symbols-outlined {
+  color: #5F596B;
 }
-
-/* ── Propose Actions — orange wireframe ─────────────────────────────────── */
-.emailProposeBtn {
-  background:   transparent !important;
-  color:        #c05e00 !important;
-  border:       2px solid #FF9425 !important;
-  box-shadow:   none !important;
-  margin-top:   6px !important;
-  display:      flex;
-  align-items:  center;
-  gap:          6px;
+.emailProposeBtn svg {
+  color: #c05e00;
 }
-.emailProposeBtn:hover {
-  background:  linear-gradient(to bottom, #FF9425 0%, #e07010 100%) !important;
-  color:       #fff !important;
-  border-color: transparent !important;
-  box-shadow:  0 5px 14px rgba(255,148,37,0.35) !important;
+.clipAddBtn::after,
+.emailProposeBtn::after,
+.updateExistingBtn::after {
+  content:     "chevron_right";
+  font-family: 'Material Symbols Outlined';
+  font-size:   18px;
+  line-height: 1;
+  color:       #A7A1B2;
+  margin-left: auto;
+}
+.clipAddBtn:hover,
+.emailProposeBtn:hover,
+.updateExistingBtn:hover {
+  background:   #F7F5FB !important;
+  border-color: #E0D9EB !important;
 }
 
 /* Status message below the button */
@@ -2668,21 +2858,7 @@ input {
   width: 0%;
 }
 
-/* ── Update Existing Record — teal-orange wireframe ──────────────────────── */
-.updateExistingBtn {
-  background:   transparent !important;
-  color:        #7b2d9e !important;
-  border:       2px solid #7b2d9e !important;
-  box-shadow:   none !important;
-  margin-top:   6px !important;
-}
-.updateExistingBtn:hover {
-  background:  linear-gradient(135deg, #7b2d9e 0%, #652AA5 100%) !important;
-  color:       #fff !important;
-  border-color: transparent !important;
-  box-shadow:  0 5px 14px rgba(101,42,165,0.35) !important;
-}
-
+/* ── Update Existing Record — row style shared with Clip & Add above ─────── */
 .updateExistingPanel {
   background:    #faf7ff;
   border:        1px solid #e0d4f5;
@@ -2763,87 +2939,85 @@ input {
 
 /* ── Settings — Anthropic API key section ───────────────────────────────── */
 .apiKeySection {
-  padding:      12px 16px 8px;
-  margin-top:   4px;
+  margin-bottom: 20px;
 }
 
 .apiKeyLabel {
   display:      block;
-  font-size:    11px;
-  font-weight:  700;
-  color:        #652AA5;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
+  font-size:    12px;
+  font-weight:  500;
+  color:        #5F596B;
+  margin:       0 0 2px 2px;
 }
 
 .apiKeyHint {
-  font-weight:  400;
-  color:        #999;
-  text-transform: none;
-  font-size:    10px;
-  margin-left:  4px;
+  display:      block;
+  font-size:    11.5px;
+  color:        #6B6577;
+  margin:       0 0 8px 2px;
 }
 
 .apiKeyInputWrapper {
+  position:     relative;
   display:      flex;
   align-items:  center;
-  gap:          4px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .apiKeyInput {
   flex:         1 1 auto;
-  padding:      7px 10px;
-  border:       1.5px solid #c9b8e8;
-  border-radius: 6px;
-  font-size:    12px;
-  color:        #333;
-  background:   #faf8ff;
+  height:       40px;
+  padding:      0 40px 0 12px;
+  border:       1px solid #DDD8E6;
+  border-radius: 8px;
+  font-size:    13px;
+  color:        #1F1A2E;
+  background:   #fff;
   outline:      none;
   min-width:    0;
-  font-family:  monospace;
+  font-family:  ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  transition:   border-color 0.15s, box-shadow 0.15s;
 }
-.apiKeyInput:focus { border-color: #652AA5; background: #fff; }
+.apiKeyInput:focus {
+  border-color: #B9A6D9;
+  box-shadow:   0 0 0 3px rgba(101,42,165,0.10);
+}
 
+/* Eye toggle sits inside the input on the right */
 .apiKeyToggleBtn {
+  position:     absolute;
+  right:        4px;
+  width:        32px;
+  height:       32px;
   background:   none;
   border:       none;
+  border-radius: 6px;
   cursor:       pointer;
-  color:        #999;
-  padding:      4px;
-  display:      flex;
-  align-items:  center;
-  flex-shrink:  0;
+  color:        #6B6577;
+  display:      grid;
+  place-items:  center;
 }
-.apiKeyToggleBtn:hover { color: #652AA5; }
+.apiKeyToggleBtn .material-symbols-outlined { font-size: 18px; }
+.apiKeyToggleBtn:hover { color: #652AA5; background: #F3EFF9; }
 
 .apiKeySaveBtn {
   width:        100%;
-  padding:      7px;
-  border:       none;
-  border-radius: 6px;
+  height:       40px;
+  border:       1px solid #652AA5;
+  border-radius: 8px;
   background:   #652AA5;
   color:        #fff;
-  font-size:    12px;
+  font-size:    14px;
   font-weight:  600;
   cursor:       pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  transition:   background 0.15s ease;
 }
-.apiKeySaveBtn:hover { background: #4a1d8a; }
+.apiKeySaveBtn:hover { background: #561F93; }
 
 .apiKeyStatus {
-  font-size:    11px;
-  margin-top:   5px;
+  font-size:    12px;
+  margin:       6px 0 0 2px;
   min-height:   16px;
-  color:        #999;
+  color:        #6B6577;
 }
-.apiKeyStatus--ok { color: #3d723d; font-weight: 600; }
-
-/* ── Settings divider between input sections and action links ─────────── */
-.settingsDivider {
-  border: none;
-  border-top: 1px solid #e8dff5;
-  margin: 12px 16px 8px;
-}
+.apiKeyStatus--ok { color: #2E7D32; font-weight: 500; }

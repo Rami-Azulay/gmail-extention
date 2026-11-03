@@ -1,6 +1,34 @@
 # Changelog
 
-## v1.0.0.271 — Current
+## v1.0.0.275 — Current
+- FIX (security): Email links are accepted only from the exact Orcanos origin the user logged in to (`isTrustedOrcanosUrl` / `safeOrcanosUrl`). Was `host.includes("orcanos.com")`, so a look-alike host (`orcanos.com.evil.net`) could turn the Sign / View / Download buttons into phishing links. Button handlers re-check the URL before opening
+- FIX (security): Login URL host is matched exactly against the allow-list (was a substring match, so `app.orcanos.com.evil.net` received credentials)
+- FIX (security): Untrusted data is HTML-escaped (`escapeHtml`) before `innerHTML`: AI summary and proposed actions (prompt injection via email body), Orcanos field values in cards / detail view / edit form, project and record-type labels (`formatLabel`), recent items, error text, Settings account info. `getHTMLPolicy()` is still a pass-through — escaping at the source is now required
+- FIX (security): All `window.open` calls go through `openExternal()` with `noopener,noreferrer` (reverse tabnabbing)
+- FIX (security): Logger redacts passwords / API keys / tokens and omits raw record payloads, in both the console and `orcanosLog`. Logout now also clears `orcanosLog`, `recentItems` and `lastAASelection`
+- FIX (security): background.js — removed the unused `fetchAttachment` handler (fetched any URL with credentials); messages are accepted only from this extension in a `https://mail.google.com/` tab; proposed actions are schema-checked and length-capped; email body is fenced as untrusted data in the prompt; `count` is clamped to 1–10
+- FIX (security): manifest — removed unused `activeTab`, `scripting`, `tabs`, `webNavigation`, `webRequest` permissions and `http://mail.google.com`; web-accessible resources limited to `https://mail.google.com/*` (was `https://*/*`), dropped `popup.html` and `orcanos-logo.png` from the list
+- FIX: Removed unused npm dependencies (`axios`, `buffer`) and `package-lock.json`
+- UI: Header ⋮ menu restyled. It's a white rounded menu with a soft shadow and icons on each item, rows get a lavender hover, and disabled items are greyed text (no grey blocks). There's one thin separator above Refresh, and the item text is sentence case ("Search records")
+- UI: Recent Records dropdown header is sentence case and grey, with the same border and shadow as the ⋮ menu
+- FEATURE (dev): `./run.sh` hot-reloads the extension and hard-refreshes Gmail tabs when the test Chrome is already running (via `tools/cdp_reload.py` on DevTools port 9222); `--restart` forces a full relaunch
+- DOCS: All docs synced with the code. Added release-notes entry for 273, filled 272/275 gaps, refreshed CLAUDE.md, README, ARCHITECTURE, DEVELOPMENT, API, FEATURES
+
+## v1.0.0.274
+- FIX: Panel header no longer overlaps Gmail's compose window (e.g. after Settings → Give feedback). Removed `z-index:100` from `.headerContainer` — as a flex item of `.currentPage` it took effect and lifted the header above the compose dialog
+
+## v1.0.0.273
+- UI: Settings screen restyled to match the light design. It has a plain "Settings" title, and an Account card where Logged in as and Organization have lavender icon tiles
+- UI: Anthropic API key field is sentence case with the hint on its own line, the show/hide eye sits inside the input, and the Save key button is full height
+- UI: Get help, Give feedback and Log out are now real `<button>` list rows in a Support card (Log out in red). Removed the unused `.settingContainer` and `.settingsDivider` styles
+
+## v1.0.0.272
+- FEATURE: Release notes page (`release_notes.html` + `release_notes.js`, data in `release_notes.json`) opened from Settings → What's new. Settings shows the installed version as one pill instead of the Extension/Backend pair
+- UI: Lighter panel design ("Option A — Airy"). Header is now white with a purple logo (`assets/orcanos-logo-purple.png`) and grey icon buttons
+- UI: No-items panel gets an empty state (icon, title, hint). Field labels are sentence case and dropdown borders are light grey
+- UI: Add & Associate is now the single solid purple primary button. Clip & Add, Propose Actions and Update existing record are quiet list rows with chevrons, under an "or" divider
+
+## v1.0.0.271
 - FIX: `formatLabel` moved to module level — was scoped inside `wireAaCombo` causing silent crash in `renderProjects` (project/item restore never completed)
 
 ## v1.0.0.270

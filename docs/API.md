@@ -45,12 +45,17 @@ Orcanos API docs: [Swagger](https://app.orcanos.com/orcanosdemotest/api/swagger/
 ## 2. Background Worker Messages
 Sent with `chrome.runtime.sendMessage(msg, cb)` from the content script; always add `.catch(() => {})` on promise form.
 
-| `type` | Request | Response |
+The worker drops messages unless `sender.id` is this extension and `sender.url` starts with `https://mail.google.com/`.
+Every handler answers `{ ok:false, error }` on failure (including "No Anthropic API key").
+
+| `type` | Request | Response (`ok:true`) |
 |---|---|---|
-| `fetchAttachment` | `{ url, filename }` | `{ ok, base64, mimeType }` or `{ ok:false, error }` |
-| `proposeActions` | `{ recordContext, emailBody, count: 4 }` | Up to 4 draft WIs |
-| `summarizeRecord` | `{ fields, maxWords: 30 }` | Short summary |
-| `suggestTitle` | `{ text }` | One-line WI title |
+| `proposeActions` | `{ recordContext, emailBody, count }` (`count` clamped 1–10, default 4) | `{ actions: [{ title, description }] }` — schema-checked, title ≤200 / description ≤1000 chars |
+| `summarizeRecord` | `{ fields: [{ title, text }], maxWords: 30 }` | `{ summary }` |
+| `suggestTitle` | `{ text }` | `{ title }` |
+
+Attachments are **not** fetched by the worker (the old `fetchAttachment` message was removed in v1.0.0.275);
+the content script fetches them itself with the Gmail tab's cookies.
 
 The plain string message `"toggle"` (background → content) shows/hides the panel.
 
@@ -58,3 +63,4 @@ The plain string message `"toggle"` (background → content) shows/hides the pan
 - Endpoint `https://api.anthropic.com/v1/messages`, model `claude-sonnet-4-6`, `anthropic-version: 2023-06-01`, header `anthropic-dangerous-direct-browser-access: true`
 - `max_tokens`: proposeActions 600 · summarizeRecord 200 · suggestTitle 60
 - Key comes from `chrome.storage.local.anthropicApiKey` (set in Settings); never sent anywhere else
+- `proposeActions` fences the email body as untrusted data in the prompt (prompt-injection guard); the content script still escapes all output before display

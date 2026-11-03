@@ -1,0 +1,114 @@
+[
+  {
+    "version": "1.0.0.275",
+    "date": "2026-11-03",
+    "changes": [
+      "🔒 **Safer links** — Sign, View and Download buttons only open links on your own Orcanos site, so a look-alike link in an email can no longer send you somewhere else.",
+      "🔒 **Safer display** — record fields and AI suggestions are always shown as plain text, never as page content.",
+      "🔒 **Fewer permissions** — the extension asks Chrome for less access and clears your recent items and activity log when you log out.",
+      "🔄 **Header menu** — the ⋮ menu has an icon on each item and a cleaner look, and options that aren't available yet are greyed out."
+    ]
+  },
+  {
+    "version": "1.0.0.274",
+    "date": "2026-11-03",
+    "changes": [
+      "🐛 **Compose window** — the Orcanos header bar no longer covers the email window opened by Give feedback (or any full-size compose)."
+    ]
+  },
+  {
+    "version": "1.0.0.273",
+    "date": "2026-11-03",
+    "changes": [
+      "🔄 **Settings screen** — cleaner layout with Account and Support cards, and the API key show/hide eye now sits inside the field."
+    ]
+  },
+  {
+    "version": "1.0.0.272",
+    "date": "2026-11-03",
+    "changes": [
+      "🔄 **Lighter design** — the panel has a white header and softer colours, with Add & Associate as the one main button.",
+      "✨ **Release notes** — the version label in Settings now opens a What's New page listing the changes in every build.",
+      "🔄 **Version label** — Settings shows one version (the extension's) as a compact pill instead of the Extension/Backend text pair."
+    ]
+  },
+  {
+    "version": "1.0.0.271",
+    "changes": [
+      "🐛 **Project restore** — your last project and record type are restored again when you reopen Add & Associate."
+    ]
+  },
+  {
+    "version": "1.0.0.270",
+    "changes": [
+      "🐛 **Project list** — the project and record type lists no longer stop updating after the panel is rebuilt."
+    ]
+  },
+  {
+    "version": "1.0.0.268–269",
+    "changes": [
+      "🐛 **Duplicate saves** — choosing a work item no longer saves the selection several times and overwrites it."
+    ]
+  },
+  {
+    "version": "1.0.0.266–267",
+    "changes": [
+      "🐛 **Record type reset** — the selected record type is no longer cleared while the last selection is being restored."
+    ]
+  },
+  {
+    "version": "1.0.0.261",
+    "changes": [
+      "🔄 **Login URL icon** — the server URL field on the login screen has a clearer globe icon."
+    ]
+  },
+  {
+    "version": "1.0.0.260",
+    "changes": [
+      "🗑️ **Test Run type** — Test Run is no longer offered in the Record Type list."
+    ]
+  },
+  {
+    "version": "1.0.0.259",
+    "changes": [
+      "🔄 **Solution projects** — the (Solution) suffix in the project list is highlighted in orange."
+    ]
+  },
+  {
+    "version": "1.0.0.255–257",
+    "changes": [
+      "🔄 **Login form** — taller input fields, and the Login field is now labelled Username.",
+      "🐛 **Panel header** — the purple header now sits flush with the top of the Gmail sidebar.",
+      "🔄 **Settings links** — Get Help, Give Feedback and Log Out are aligned with the rest of the page."
+    ]
+  },
+  {
+    "version": "1.0.0.248–254",
+    "changes": [
+      "✨ **Update Existing Record** — attach the email (.eml) and its attachments to any work item by ID.",
+      "🐛 **Update Existing uploads** — each upload now runs once, and the panel resets cleanly afterwards.",
+      "🐛 **Recent Items** — items you update are added to Recent Items with a direct Orcanos link."
+    ]
+  },
+  {
+    "version": "1.0.0.246–247",
+    "changes": [
+      "✨ **Scheduled folder** — emails in Gmail's Scheduled folder are scanned like any other folder.",
+      "🐛 **Console errors** — the extension no longer shows red errors on the chrome://extensions page."
+    ]
+  },
+  {
+    "version": "1.0.0.237–245",
+    "changes": [
+      "🐛 **Panel scrolling** — fixed the panel intermittently losing its scroll bar.",
+      "🐛 **Edit form** — opening Edit no longer shows fields from the previous item or loses the Submit button.",
+      "🐛 **Sent folder** — subjects of sent emails are now detected."
+    ]
+  },
+  {
+    "version": "1.0.0.100",
+    "changes": [
+      "✨ **Initial beta** — login, email scanning, card view, and Add & Associate."
+    ]
+  }
+]

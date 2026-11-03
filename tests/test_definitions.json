@@ -1,0 +1,73 @@
+[
+  {
+    "id": "R-01",
+    "group": "Hard rules",
+    "title": "No console.error (hard rule 9)",
+    "description": "Log with LOGI/LOGW/LOGE. console.error shows red in the Gmail console and on chrome://extensions.",
+    "files": ["extension/content_script.js", "extension/background.js", "extension/popup.js", "extension/release_notes.js"],
+    "check": "forbid",
+    "pattern": "console\\.error\\s*\\(",
+    "tags": ["hard-rule"]
+  },
+  {
+    "id": "R-02",
+    "group": "Hard rules",
+    "title": "trustedTypes.createPolicy called exactly once (hard rule 6)",
+    "description": "All HTML injection goes through getHTMLPolicy(). A second createPolicy call with the same name throws.",
+    "files": ["extension/content_script.js", "extension/background.js", "extension/popup.js", "extension/release_notes.js"],
+    "check": "count",
+    "pattern": "trustedTypes\\.createPolicy\\s*\\(",
+    "expected_count": 1,
+    "tags": ["hard-rule"]
+  },
+  {
+    "id": "R-03",
+    "group": "Hard rules",
+    "title": "No direct Anthropic calls from the content script (hard rule 8)",
+    "description": "Anthropic calls go through background.js messages (CORS).",
+    "files": ["extension/content_script.js"],
+    "check": "forbid",
+    "pattern": "api\\.anthropic\\.com",
+    "tags": ["hard-rule"]
+  },
+  {
+    "id": "R-04",
+    "group": "Hard rules",
+    "title": ".currentPage never set to display:block from JS (hard rule 1)",
+    "description": "currentPage is display:flex or none — block kills all scrolling.",
+    "files": ["extension/content_script.js"],
+    "check": "forbid",
+    "pattern": "currentPage[^;\\n]{0,80}display\\s*=\\s*[\"']block",
+    "tags": ["hard-rule"]
+  },
+  {
+    "id": "R-05",
+    "group": "Security",
+    "title": "window.open always passes noopener",
+    "description": "Links in emails are attacker-controlled; window.open without noopener gives the opened page window.opener.",
+    "files": ["extension/content_script.js", "extension/popup.js", "extension/release_notes.js"],
+    "check": "forbid",
+    "pattern": "window\\.open\\((?![^)]*noopener)",
+    "tags": ["security"]
+  },
+  {
+    "id": "R-06",
+    "group": "Security",
+    "title": "No eval / new Function",
+    "description": "Dynamic code execution is blocked by MV3 CSP and is an injection risk.",
+    "files": ["extension/content_script.js", "extension/background.js", "extension/popup.js", "extension/release_notes.js"],
+    "check": "forbid",
+    "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(",
+    "tags": ["security"]
+  },
+  {
+    "id": "R-07",
+    "group": "Hygiene",
+    "title": "No debugger statements or localhost URLs",
+    "description": "Leftover debugging that would ship in a release.",
+    "files": ["extension/content_script.js", "extension/background.js", "extension/popup.js", "extension/release_notes.js"],
+    "check": "forbid",
+    "pattern": "\\bdebugger\\s*;|https?://(localhost|127\\.0\\.0\\.1)",
+    "tags": ["hygiene"]
+  }
+]
