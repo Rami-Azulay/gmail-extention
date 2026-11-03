@@ -1,0 +1,2849 @@
+@font-face {
+  font-family: Becky;
+  src: url(./assets/fonts/Becky-Medium.woff);
+}
+
+@font-face {
+  font-family: Helvetica;
+  src: url(/assets/fonts/Helvetica.woff);
+}
+
+/* ── Extension background — all panels and containers ───────────── */
+body,
+html,
+.scrollHide,
+.container,
+.container_one,
+.loginFormContainer {
+  overflow: visible;
+}
+.settingsPageContainer,
+.editPageForm,
+.formContainer,
+.addAssociatePanel,
+.tryAgainContainer,
+.gmailImgContainer,
+.showData,
+.showDataContainer,
+.individualMailData,
+.leadInfo_outer,
+.userDetails_outer_singleMail {
+  background-color: #FFFFFF !important;
+}
+
+.container {
+  margin-top: 0px;
+  width: 100%;
+  padding: 10px 14px 0 14px;
+  box-sizing: border-box;
+  display: none;  /* hidden by default; shown via JS only when loader is active */
+}
+
+.container_one {
+  margin-top: 0px;
+  width: 100%;
+  padding: 10px 14px 0 14px;
+  box-sizing: border-box;
+}
+
+.container h2,
+.container_one h2 {
+  text-align: center;
+}
+
+/* ── Reset Gmail's CSS interference inside the extension panel ───────────
+   Gmail injects its own stylesheet that sets line-height, margins, and
+   padding on elements inside sidebars. These rules restore our values.  */
+
+/* Gmail sidebar wrappers — reset margin AND padding to eliminate the gap
+   above the purple header so it starts flush like Zoho CRM. */
+.aqk, .bAw, .bq9 {
+  margin:  0 !important;
+  padding: 0 !important;
+}
+
+/* Gmail wraps the sidebar content in an extra div with margin-top */
+.aqk > *, .bq9 > * {
+  margin-top: 0 !important;
+}
+
+/* The currentPage div itself must have no top margin */
+.currentPage {
+  margin-top: 0 !important;
+}
+
+.currentPage * {
+  box-sizing: border-box;
+  line-height: normal;
+}
+
+.currentPage img {
+  vertical-align: middle;
+}
+
+/* Header */
+.headerContainer {
+  width: 100%;
+  display: flex;
+  grid-gap: 10px;
+  align-items: center;
+  background: #652AA5;
+  color: white;
+  padding: 0 8px;
+  height: 56px;
+  min-height: 56px;
+  justify-content: space-between;
+  border-radius: 0;
+  overflow: visible;
+  margin: 0;
+}
+
+.headerContainer .dFlex {
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.headerContainer>h4 {
+  font-size: 20px;
+  margin: 0;
+  font-family: Becky;
+}
+
+.headerLogo {
+  height: 22px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* ── Header action buttons — unified transparent style ───────────────────
+   All buttons in the purple header: transparent at rest, dark purple on hover.
+   Applies to: close (×), back (←), refresh, recent items (🕐), menu (⋮)  */
+#closeBtn,
+#backBtn,
+#refreshIconBtn,
+#recentItemsBtn,
+.three-dots {
+  cursor:        pointer;
+  display:       grid;
+  place-items:   center;
+  border:        none;
+  border-radius: 50%;
+  color:         white;
+  background:    transparent;
+  width:         28px;
+  height:        28px;
+  padding:       4px;
+  margin:        auto 0;
+  transition:    background 0.15s ease;
+  flex-shrink:   0;
+}
+
+/* All Material Symbol icons inside header buttons — same size and weight */
+#closeBtn .material-symbols-outlined,
+#backBtn .material-symbols-outlined,
+#refreshIconBtn .material-symbols-outlined,
+#recentItemsBtn .material-symbols-outlined,
+.three-dots .material-symbols-outlined {
+  font-size:   20px;
+  line-height: 1;
+  color:       white;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+#closeBtn:hover,
+#backBtn:hover,
+#refreshIconBtn:hover,
+#recentItemsBtn:hover,
+.three-dots:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+#closeBtn:active,
+#backBtn:active,
+#refreshIconBtn:active,
+#recentItemsBtn:active,
+.three-dots:active {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+
+
+/* Refresh spin animation */
+#refreshIconBtn:active .material-symbols-outlined {
+  transform: rotate(360deg);
+  transition: transform 0.4s ease;
+}
+
+
+/* *********************************************************************** */
+.menu-nav {
+  display: block;
+  justify-content: space-between;
+}
+
+/* .three-dots icon size handled by unified header icon rule above */
+
+
+.dropdown {
+  display: none;
+  position: absolute;
+  right: 10px;
+  background: white;
+  outline: none;
+}
+
+.dropdown-container:focus {
+  outline: none;
+}
+
+#reload {
+  border-radius: 5px 5px 0 0;
+}
+
+#manageAddOn {
+  border-radius: 0 0 5px 5px;
+}
+
+.dropdown-container:hover .dropdown {
+  display: block;
+  border-radius: 5px;
+  width: 180px;
+  opacity: 1;
+  z-index: 100;
+  max-height: 100vh;
+  transition: opacity 0.2s;
+  z-index: 99;
+  max-height: 0.2s;
+  box-shadow: rgb(200 197 197) 0px 6px 7px 1px;
+  right: 3%;
+}
+
+.dropdownMenu {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+  border: none;
+  margin: auto;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  color: black;
+  background: none;
+  border-radius: unset;
+  padding: 15px 10px;
+}
+
+.dropdownMenu:disabled {
+  background: #f4f4f4;
+  cursor: unset;
+  pointer-events: none;
+}
+
+.dropdownMenu:hover {
+  background: #d8d8d8;
+  font-weight: 600;
+}
+
+/* *********************************************************************** */
+
+.dFlex {
+  display: flex;
+  grid-gap: 10px;
+  align-items: center;
+}
+
+.dFlex h4 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* login  */
+.loginContainer {
+  display: flex;
+  grid-gap: 10px;
+  flex-direction: column;
+}
+
+.loginContainer form label {
+  color: #652AA5;
+  margin-left: 17px;
+  font-size: 15px;
+  font-family: "Google Sans";
+}
+
+/* logo in  */
+.logoContainer,
+.individualMailLogo {
+  max-width: 150px;
+  width: 100%;
+  cursor: pointer;
+  margin: 10px auto 64px;
+}
+
+/* Hide the Orcanos logo from the login form — it duplicates the header logo */
+.loginFormContainer .logoContainer {
+  display: none;
+}
+
+.individualMailLogo {
+  margin: 10px auto 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.logoContainer img {
+  width: 100%;
+  height: auto;
+}
+
+#submitBtn {
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 15px;
+  color: white;
+  border: none;
+  margin: auto;
+  margin-top: 10px;
+  background: #652AA5;
+  background: -webkit-linear-gradient(top, #652AA5 18%, #4a1d8a 100%);
+  background: linear-gradient(to bottom, #652AA5 18%, #4a1d8a 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#652AA5', endColorstr='#4a1d8a', GradientType=0);
+  text-transform: uppercase;
+}
+
+#submitBtn:hover {
+  box-shadow: 0 6px 10px 2px #d4b8f0;
+}
+
+input {
+  margin: 0 0 23px;
+  padding: 5px 10px;
+  border-radius: 15px;
+  border: 1px solid gray;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.passwordBox {
+  display: flex;
+  align-items: center;
+  margin: 0 0 23px;
+  border: 1px solid gray;
+  border-radius: 15px;
+  padding: 0 12px;
+  background: white;
+  min-height: 42px;
+}
+
+.passwordBox>input {
+  padding: 10px 0;
+  border: none;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  width: 100%;
+}
+
+.passwordBox>input:focus {
+  border: none;
+  outline: none;
+}
+
+.inputFieldsContainer>img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-top: 5px;
+}
+
+#showPass>img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-top: 5px;
+}
+
+#eyeIcon,
+.formIcons {
+  cursor: pointer;
+  /* Brand purple filter (#652AA5) */
+  filter: invert(18%) sepia(60%) saturate(1200%) hue-rotate(255deg) brightness(85%) contrast(90%);
+}
+
+#eyeIcon {
+  margin-left: 5px;
+}
+
+.formIcons {
+  margin-right: 5px;
+}
+
+/* After login Page */
+.gmailImgContainer {
+  transform: translateY(50%);
+}
+
+.gmailImg img {
+  width: 100%;
+  height: auto;
+}
+
+.blankMess {
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* Loader Page Css */
+.loaderContainer {
+  margin-top: -8px;
+  display: none;
+}
+
+.loader {
+  border: 5px solid white;
+  border-radius: 50%;
+  border-top: 5px solid #652AA5;
+  width: 50px;
+  height: 50px;
+  -webkit-animation: spin 2s linear infinite;
+  animation: spin 2s linear infinite;
+}
+
+.loader_outer {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+}
+
+@-webkit-keyframes spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+  }
+
+  100% {
+    -webkit-transform: rotate(360deg);
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Try Again  Page */
+
+.tryAgain {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: auto;
+  margin-bottom: 20px;
+}
+
+.tryAgain img {
+  width: 100%;
+  height: auto;
+  margin: auto;
+}
+
+#tryAgainBtn {
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 15px;
+  color: white;
+  border: none;
+  margin: auto;
+  background: #652AA5;
+  font-weight: 600;
+}
+
+#tryAgainBtn:hover {
+  box-shadow: 0 6px 10px 2px #d4b8f0;
+}
+
+/* setting Page */
+
+.userDetailsContainer {
+  max-width: 270px;
+  padding: 0 8px 0;
+}
+
+.userDetails_inner {
+  /* padding: 10px 15px; */
+  width: 100%;
+  padding: 15px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  grid-gap: 10px;
+  border-bottom: 1px solid gray;
+  box-sizing: border-box;
+  min-width: 270px;
+}
+
+.settingContainer {
+  min-width: 232px;
+  background: rgb(101 42 165 / 12%);
+}
+
+.settingContainer h4 {
+  color: #652AA5;
+  font-weight: 500;
+}
+
+.userDetails_inner h4 {
+  margin: 0;
+}
+
+.userDetails_inner h5 {
+  margin: 0 0 5px 0;
+  color: #bcadad;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.userDetailsIcon {
+  max-width: 25px;
+  width: 100%;
+  height: 25px;
+}
+
+.userDetailsImg {
+  width: 30px;
+}
+
+.userDetailsImg span {
+  color: gray;
+}
+
+.userDetailsImg img {
+  width: 100%;
+}
+
+.userDetailsIcon>img {
+  width: 100%;
+  height: auto;
+}
+
+.otherOptions {
+  padding-left: 16px;
+}
+
+.otherOptions>div {
+  cursor: pointer;
+  color: #652AA5;
+  font-weight: 500;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+#refreshBtn {
+  border-top: 1px solid gray;
+  border-bottom: 1px solid gray;
+}
+
+.errorMess {
+  line-height: 20px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: rgba(66, 66, 66, 1);
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+/* backBtn icon size handled by unified header icon rule above */
+
+/* Hidden back button still occupies space to keep header layout balanced */
+#backBtn {
+  visibility: hidden;
+}
+
+/* ********************************************************************************* */
+/* ── Item card — shared base ─────────────────────────────────────────────── */
+.mailBox_inner {
+  padding: 14px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8e6e6;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Card body: stacked lines ────────────────────────────────────────────── */
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0; /* allow text to wrap inside flex child */
+}
+
+/* Line 1 — TYPE - ID */
+.cardLine--id {
+  margin: 0;
+}
+
+.cardTypeId {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888080;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Line 2 — Record name (wraps) */
+.cardLine--name {
+  margin: 0;
+}
+
+.cardName {
+  font-size: 13px;
+  font-weight: 400;
+  color: #444;
+  line-height: 1.4;
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* Line 3 — Status (with optional Download File button) */
+.cardLine--status {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+}
+
+/* When a download button is present, keep status left and button right */
+.cardLine--status-download {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Download File button — blue pill, inline on the card */
+.cardDownloadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 20px;
+  background: #1a73e8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 4px rgba(26,115,232,0.30);
+}
+
+.cardDownloadBtn .material-symbols-outlined {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.cardDownloadBtn:hover {
+  background: #1558b0;
+  box-shadow: 0 2px 8px rgba(26,115,232,0.40);
+}
+
+.cardDownloadBtn:active {
+  background: #104c9e;
+}
+
+.cardStatusLabel {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b7b0b0;
+  white-space: nowrap;
+}
+
+.cardStatusValue {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b7b0b0;
+  word-break: break-word;
+}
+
+/* Line 4 — Badge (locked cards only) */
+.cardLine--badge {
+  margin: 2px 0 0;
+}
+
+/* Legacy selectors kept for any remaining references */
+.mailBoxTxt h5  { margin: 0; color: #b7b0b0; font-weight: 400; }
+.mailBoxTxt span { margin: 0; color: #b7b0b0; font-weight: 400; }
+.mailBoxTxt h4  { font-size: 13px; margin: 0; color: #b7b0b0; font-weight: 400; }
+.workStatus     { margin: 4px 0 0; display: flex; align-items: center; gap: 4px; }
+.workStatus h5,
+.workStatus span { margin: 0; color: #b7b0b0; font-weight: 400; font-size: 13px; }
+
+/* ── Phase II: Routing "In Work" / Pending e-Signature locked cards ──────── */
+
+/* Locked card — slightly different background so it reads as non-clickable */
+.mailBoxContainer--locked .mailBox_inner--locked {
+  cursor: default;
+  background: rgba(101, 42, 165, 0.04);
+}
+
+/* Routing badge pill shown on locked cards */
+.routingBadge__label {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #652AA5 !important;
+  background: rgba(101, 42, 165, 0.10);
+  border: 1px solid rgba(101, 42, 165, 0.25);
+  border-radius: 10px;
+  padding: 2px 8px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Action button column on right side of locked card */
+.itemActionBtns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+/* Shared icon button style */
+.itemActionBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  background: transparent;
+  padding: 0;
+}
+
+.itemActionBtn .material-symbols-outlined {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* e-Sign button — Brand Purple pen icon (matches sample image 1) */
+.itemActionBtn--sign {
+  color: #652AA5;
+  border: 1.5px solid rgba(101, 42, 165, 0.35);
+}
+
+.itemActionBtn--sign:hover {
+  background: rgba(101, 42, 165, 0.12);
+  transform: scale(1.08);
+}
+
+/* View-in-Orcanos button — Action Orange external link icon (matches sample image 2) */
+.itemActionBtn--view {
+  color: #FF9425;
+  border: 1.5px solid rgba(255, 148, 37, 0.35);
+}
+
+.itemActionBtn--view:hover {
+  background: rgba(255, 148, 37, 0.12);
+  transform: scale(1.08);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* ********************************************************************************* */
+
+#userId,
+#currOrganisation {
+  font-size: 16px;
+  font-weight: 300;
+}
+
+.settingsnPage {
+  margin-top: -8px;
+}
+
+.userBox_inner {
+  padding-bottom: 20px;
+  align-items: flex-start;
+  border-bottom: 1px solid gray;
+  display: flex;
+  grid-gap: 10px;
+  align-items: center;
+}
+
+.userInfo {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+  width: 190px;
+}
+
+.userInfo>h4 {
+  font-weight: 500;
+  color: gray;
+  word-break: break-word;
+  font-size: 15px;
+}
+
+.userInfo>h4:first-child {
+  color: #000;
+  /* margin-bottom: 4px; */
+}
+
+.leadInfo_outer {
+  margin: 15px 0;
+  display: flex;
+  justify-content: space-between;
+  grid-gap: 15px;
+  background: unset;
+  padding: 0;
+}
+
+.leadInfo_outer>h5 {
+  color: #1a1a2e;
+  margin: auto 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+#editBtn {
+  position: relative;
+  cursor: pointer;
+  cursor: pointer;
+  font-size: 15px;
+  border: 1px solid gray;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: rgb(64, 126, 255);
+  width: 100%;
+  max-width: 70px;
+  margin: 0;
+  background: transparent;
+  padding: 5px 10px;
+}
+
+/* #editBtn:hover {
+  color: rgb(31 97 233)
+} */
+
+.associate_outer {
+  cursor: pointer;
+  border: 1px solid #652AA5;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  grid-gap: 8px;
+  width: 100%;
+  max-width: 210px;
+  margin: 0 auto;
+  padding: 7px 12px;
+  background: #faf7ff;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.associate_outer:hover {
+  background: #f0e8fa;
+  border-color: #8740D5;
+}
+
+.associate_outer--disabled {
+  border-color: #ccc;
+  background: #f5f5f5;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.associate_outer>h5 {
+  color: #652AA5;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.associate_outer--disabled>h5 {
+  color: #aaa;
+}
+
+.claudeIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #652AA5;
+  flex-shrink: 0;
+}
+
+.associate_outer--disabled .claudeIcon {
+  color: #aaa;
+}
+
+.proposeDraftCard__typeRow {
+  margin-bottom: 8px;
+}
+
+.proposeDraftCard__typeLabel {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #888;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.proposeDraftCard__typeTrigger {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-width: 1px;
+  border-color: #c9b8e8;
+}
+
+.proposeDraftCard__typeTrigger:hover,
+.proposeDraftCard__typeTrigger:focus {
+  border-color: #652AA5;
+}
+
+/* ── AI Summary Box ──────────────────────────────────────────────── */
+.aiSummaryBox {
+  margin: 10px 0 4px;
+  border: 1px solid #e0d4f5;
+  border-radius: 8px;
+  background: #faf7ff;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: fadeInDown 0.2s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.aiSummaryBox__label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #652AA5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.aiSummaryBox__text {
+  color: #1a1a2e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.aiSummaryBox__spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e0d4f5;
+  border-top-color: #652AA5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 6px auto;
+}
+
+.aiSummaryBox__error {
+  color: #b71111;
+  font-size: 12px;
+}
+
+.plusSign {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  line-height: 25px;
+  background: #FF9425;
+  background: #c4c4c4;
+  border-radius: 50%;
+  color: white;
+  width: 20px;
+  height: 20px;
+  font-size: 18px;
+}
+
+/* .plusSign:hover {
+  color: rgb(31 97 233)
+} */
+
+.plusSign>span {
+  line-height: 10px;
+  margin: -1px -1px 0 0;
+}
+
+.viewTags_outer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  grid-gap: 10px;
+  margin-top: 10px;
+}
+
+.viewTags_inner {
+  width: 25px;
+  line-height: 0px;
+  color: #FF9425;
+}
+
+
+
+.viewTags_outer h5 {
+  color: #FF9425;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  /* color: gray; */
+}
+
+
+.viewTags_outer h5:hover {
+  color: rgb(31 97 233)
+}
+
+
+.addTagBox div {
+  color: gray;
+}
+
+.addTagBox h5 {
+  color: gray;
+}
+
+.addTagBox h5:hover {
+  color: gray;
+}
+
+
+
+.viewTags_inner img {
+  width: 100%;
+  height: auto;
+}
+
+.userDetails_outer {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.userDetails_outer_singleMail {
+  margin: 15px 0 0;
+  grid-gap: 10px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  align-items: center;
+}
+
+.userDetailsTxt h6 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  color: rgb(206 205 205);
+}
+
+.userDetailsTxt h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #b7b0b0;
+}
+
+.tryAgainContainer h2 {
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  line-height: 20px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: rgba(66, 66, 66, 1);
+}
+
+#useremail {
+  color: #FF9425;
+}
+
+.userDetailsTxt_singleMail>h6 {
+  font-size: 11px;
+  font-weight: 500;
+  color: #888;
+  margin: 0px 0px 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.userDetailsTxt_singleMail>h4 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+  color: #1a1a2e;
+}
+
+/* ── Field label / value — Zoho-style sizing ────────────────────────── */
+/* Used in detail view (showgetDataFu) */
+.fieldLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #888;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+  text-transform: none;   /* Title Case applied in JS — no CSS override */
+}
+
+.fieldValue {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a2e;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.userDetailsTxt_singleMail>h4>p {
+  margin: 0 0 5px 0;
+}
+
+.userDetailsTxt_singleMail>p {
+  margin: 0 0 5px 0;
+}
+
+
+
+.individualMailData {
+  min-height: 0;
+}
+
+/* .showMoreBox {
+  width: 100%;
+  background: white;
+  position: relative;
+
+  margin-bottom: 25%;
+  height: 50px;
+}
+
+.showMore {
+  border: none;
+  outline: none;
+  color: rgb(64, 126, 255);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+  top: auto;
+  max-width: 280px;
+  width: 100%;
+  padding: 10px 10px 20px;
+  text-align: left;
+  position: absolute;
+  bottom: 0;
+  background: #f6f8fc;
+  margin: 0;
+  text-align: start;
+  position: relative;
+} */
+
+.editPageForm {
+  display:         none;   /* shown via JS: style.display = "block" */
+  flex:            1 1 auto;
+  min-height:      0;
+  overflow-y:      auto;   /* auto is reliable; overlay silently falls back to visible */
+  overflow-x:      hidden;
+  position:        relative;
+  box-sizing:      border-box;
+  background:      #fff;
+  padding:         10px 14px 80px 14px;
+  width:           100%;
+  scrollbar-width: thin;
+  scrollbar-color: #652AA5 #f0e8fa;
+}
+
+/* Scrollable fields area — grows to fill available space above the button */
+.editPageForm__fields {
+  /* Plain container — NOT a scroller. editPageForm handles all scrolling.
+     Having overflow here would create a competing scroll context. */
+  overflow:   visible;
+  padding:    8px 12px 0 12px;
+}
+
+/* ── Purple thin scrollbar — applied to all scrolling containers ─────────
+   Matches the edit-mode style: 5px wide, purple thumb, light purple track. */
+.scrollHide,
+.blankSuccessPage,
+.settingsPageContainer,
+.individualMailContainer,
+.successPageContainer,
+.formContainer,
+.cbOptionList,
+.msCheckList,
+.recentDropdown__list,
+.aaComboDropdown {
+  scrollbar-width: thin;
+  scrollbar-color: #652AA5 #f0e8fa;
+}
+
+.editPageForm__fields::-webkit-scrollbar,
+.editPageForm::-webkit-scrollbar,
+.scrollHide::-webkit-scrollbar,
+.blankSuccessPage::-webkit-scrollbar,
+.settingsPageContainer::-webkit-scrollbar,
+.individualMailContainer::-webkit-scrollbar,
+.successPageContainer::-webkit-scrollbar,
+.formContainer::-webkit-scrollbar,
+.cbOptionList::-webkit-scrollbar,
+.msCheckList::-webkit-scrollbar,
+.recentDropdown__list::-webkit-scrollbar,
+.aaComboDropdown::-webkit-scrollbar       { width: 5px; }
+
+.editPageForm__fields::-webkit-scrollbar-track,
+.editPageForm::-webkit-scrollbar-track,
+.scrollHide::-webkit-scrollbar-track,
+.blankSuccessPage::-webkit-scrollbar-track,
+.settingsPageContainer::-webkit-scrollbar-track,
+.individualMailContainer::-webkit-scrollbar-track,
+.successPageContainer::-webkit-scrollbar-track,
+.formContainer::-webkit-scrollbar-track,
+.cbOptionList::-webkit-scrollbar-track,
+.msCheckList::-webkit-scrollbar-track,
+.recentDropdown__list::-webkit-scrollbar-track,
+.aaComboDropdown::-webkit-scrollbar-track  { background: #f0e8fa; }
+
+.editPageForm__fields::-webkit-scrollbar-thumb,
+.editPageForm::-webkit-scrollbar-thumb,
+.scrollHide::-webkit-scrollbar-thumb,
+.blankSuccessPage::-webkit-scrollbar-thumb,
+.settingsPageContainer::-webkit-scrollbar-thumb,
+.individualMailContainer::-webkit-scrollbar-thumb,
+.successPageContainer::-webkit-scrollbar-thumb,
+.formContainer::-webkit-scrollbar-thumb,
+.cbOptionList::-webkit-scrollbar-thumb,
+.msCheckList::-webkit-scrollbar-thumb,
+.recentDropdown__list::-webkit-scrollbar-thumb,
+.aaComboDropdown::-webkit-scrollbar-thumb  { background: #652AA5; border-radius: 3px; }
+
+
+
+/* Submit button wrapper — lives inside __fields, scrolls with content,
+   always reachable at the bottom of the scroll area */
+.editPageForm__footer {
+  display: none; /* submit button is appended into editDataBox — footer unused */
+}
+
+#editPageBtn {
+  /* Remove fixed positioning — now flows inside .editPageForm__footer */
+  position:      relative;
+  bottom:        auto;
+  max-width:     230px;
+  width:         100%;
+  padding:       10px;
+  border-radius: 20px;
+  font-size:     15px;
+  color:         white;
+  border:        none;
+  cursor:        pointer;
+  z-index:       auto;
+  background:    #652AA5;
+  background:    -webkit-linear-gradient(top, #652AA5 18%, #4a1d8a 100%);
+  background:    linear-gradient(to bottom, #652AA5 18%, #4a1d8a 100%);
+  text-transform: uppercase;
+}
+
+.toggleContainer {
+  display: none;
+}
+
+/* .showMore:hover {
+  color: blue;
+} */
+
+
+
+
+
+
+.scrollHide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  /* Firefox */
+  height: 82vh;
+  overflow-y: auto;
+  width: 100%;
+}
+
+.scrollHide::-webkit-scrollbar {
+  display: none;
+  /* Safari and Chrome */
+}
+
+.version>p {
+  text-align: center;
+  font-family: serif;
+  font-variant-numeric: normal;
+}
+
+/* ******** FORM ************************************************************************************************** */
+
+.searchformfld {
+  position: relative;
+  margin: 0;
+  /* margin: 10px 0 25px; */
+  /* padding: 10px 0 25px; */
+  padding: 30px 0 25px;
+  padding: 30px 0 10px;
+  padding: 30px 0 20px;
+}
+
+.searchformfld input {
+  width: 100%;
+  border-radius: unset;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid gray;
+  padding: 0;
+  outline: none;
+}
+
+.searchformfld input {
+  transition: all 0.2s;
+  transition-timing-function: ease;
+  transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  opacity: 0.5;
+}
+
+/* .searchformfld input:focus+label,
+.searchformfld input:not(:placeholder-shown)+label {
+  opacity: 1;
+  transform: scale(.9) translateY(-100%) translateX(-10px);
+  color: #000;
+}
+
+.searchformfld label {
+  color: red;
+} */
+
+
+
+/* ********************************************************************************************************** */
+
+.potentialRating_outer {
+  margin-bottom: 10px;
+}
+
+
+.individualMailInner {
+  padding: 10px 0;
+}
+
+
+
+.individualMailuserInfo>h3 {
+  margin-bottom: 5px;
+  word-break: break-all;
+}
+
+.individualMailuserInfo>h4 {
+  margin-bottom: 0px;
+  word-break: break-all;
+}
+
+
+
+.sandlerSystemOuter,
+.competitors_outer {
+  margin-bottom: 50px !important;
+}
+
+.actionDate_outer {
+  margin: 50px 0 40px;
+}
+
+.tetimonialReferraldebrief_outer {
+  margin-bottom: 15px !important;
+}
+
+.numbersOfUsers_outer {
+  margin-bottom: 15px;
+}
+
+
+
+.contactInfoInputFields {
+  border: none;
+  border-bottom: 1px solid gray;
+  border-radius: unset;
+  margin: 0;
+  background: transparent;
+  outline: none;
+  padding: 5px 0;
+}
+
+
+
+
+.accountField {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  right: 10px;
+  left: auto;
+}
+
+.accountField img {
+  width: 100%;
+  height: auto;
+}
+
+.checkBoxContainer h5 {
+  display: block;
+  top: 0px;
+  font-size: 14px;
+  margin: 0px;
+  padding: 0px;
+  color: gray;
+}
+
+
+
+
+/* *********************   CHECK BOX 2 **************************** */
+
+.mailCampaignContainer h5 {
+  display: block;
+  top: 0px;
+  font-size: 14px;
+  margin: 0px;
+  padding: 0px;
+  color: gray;
+}
+
+/* Check Box  */
+.mailCampaignContainer>div {
+  margin-top: 10px;
+}
+
+.mailCampaign_inner {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+}
+
+.mailCampaign_inner>input[type=checkbox] {
+  opacity: 1;
+  width: 15px;
+  height: 15px;
+}
+
+.mailCampaign_inner label {
+  width: 200px;
+  position: relative;
+  padding-left: 15px;
+  display: block;
+  font-size: 14px;
+}
+
+.mailCampaign_inner label::before {
+  position: absolute;
+  pointer-events: none;
+  content: '';
+  background: white;
+  transform: translateY(-50%);
+  transition: border-color 400ms ease;
+  right: auto;
+  left: -15px;
+  top: 50%;
+  box-shadow: gray 2px 2px 0px 0px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid gray;
+  border-radius: 3px;
+}
+
+.mailCampaign_inner label::after {
+  position: absolute;
+  pointer-events: none;
+  content: '\2713';
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  transition: transform 400ms ease;
+  color: gray;
+  display: grid;
+  place-content: center;
+  font-weight: 700;
+  opacity: 0;
+  top: 49%;
+  left: -13px;
+  font-size: 14px;
+}
+
+.mailCampaign_inner>input {
+  width: "20px"
+}
+
+.mailCampaign_inner>input[type="checkbox"]:checked+label::before {
+  border-color: 2px solid green;
+}
+
+.mailCampaign_inner>input[type="checkbox"]:checked+label::after {
+  opacity: 1;
+}
+
+
+
+/* *********************   CHECK BOX 2 **************************** */
+/* ************************************** AMAN **************************************************************************** */
+/****  floating-Lable style start ****/
+
+
+.editSubmitBtn {
+  cursor: pointer;
+  display: block;
+  max-width: 150px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 15px;
+  color: white;
+  border: none;
+  margin: auto;
+  background: #652AA5;
+  background: -webkit-linear-gradient(top, #652AA5 18%, #4a1d8a 100%);
+  background: linear-gradient(to bottom, #652AA5 18%, #4a1d8a 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#652AA5', endColorstr='#4a1d8a', GradientType=0);
+  text-transform: uppercase;
+}
+
+.editSubmitBtn:hover {
+  box-shadow: 0 6px 10px 2px #d4b8f0;
+}
+
+
+.currentPage,
+.gmailHeader {
+  max-width:        280px;
+  width:            100%;
+  -webkit-animation: fadeIn 1s;
+  animation:        fadeIn 1s;
+  transition:       2s ease-in-out;
+  margin:           0;
+  padding:          0;
+  height:           100vh;
+  display:          flex;
+  flex-direction:   column;
+  overflow:         hidden;
+}
+
+.headerContainer {
+  flex:          0 0 56px;
+  height:        56px;
+  min-height:    56px;
+  padding:       0 10px;
+  border-radius: 0;
+  z-index:       100;
+  background:    #652AA5;
+  width:         100%;
+  box-sizing:    border-box;
+}
+
+/* #editPageBtn positioning handled by .editPageForm__footer flex layout */
+
+
+/* ///////////////////////////////////////// */
+
+.tryAgainContainer,
+.successPageContainer,
+.blankSuccessPage,
+.settingsPageContainer,
+.formContainer {
+  display: none;
+  padding: 10px 14px 80px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+
+/* editPageForm uses its own position:absolute flex layout — shown via inline style */
+
+.editPageForm__fields h5,
+.editPageForm h5 {
+  font-size: 17px;
+  margin: 6px 0 10px;
+  padding-right: 12px;   /* compensate for 0 right padding on the scroll wrapper */
+}
+
+
+
+
+/* individualMailContainer — the scroll container for card (record) view.
+   flex:1 1 auto + min-height:0 gives it a bounded height as a flex child
+   of .currentPage so overflow-y:auto actually scrolls. */
+.individualMailContainer {
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 14px 80px 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* .settingsPageContainer, */
+.tryAgainContainer {
+  width: 271px;
+}
+
+.tryAgainContainer {
+  padding: 40px 22px 0 0;
+}
+
+.settingsPageContainer {
+  padding: 20px 0px 0px 0px;
+  width: 100%;
+}
+
+/* .settingsPageContainer {
+  padding: 0px 22px 0px 0px;
+  margin-top: -10px;
+  width: 100%;
+} */
+
+.toggleOptions {
+  display: none;
+  transition: 2s ease-in-out;
+  height: 0;
+}
+
+.salutation {
+  width: 100%;
+}
+
+.testing {
+  background: red;
+  border: 2px solid red;
+}
+
+.salutationDropdown {
+  margin: 0;
+  padding: 10px 0px;
+  position: relative;
+}
+
+/* ── Searchable combobox ─────────────────────────────────────────── */
+.cbTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid gray;
+  padding: 5px 0;
+  cursor: pointer;
+  user-select: none;
+  min-height: 28px;
+}
+
+.cbTrigger:focus {
+  outline: none;
+  border-bottom-color: #652AA5;
+}
+
+.cbDisplay {
+  font-size: 13px;
+  color: #555;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cbChevron {
+  font-size: 19px;
+  color: gray;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.cbDropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #fff;
+  border: 1px solid #e0d4f5;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(101,42,165,0.12);
+  overflow: hidden;
+}
+
+.cbDropdown.cbOpen {
+  display: block;
+}
+
+.cbOptionList {
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0;
+}
+
+
+.cbOptionList::-webkit-scrollbar-thumb {
+  background: #c9b8e8;
+  border-radius: 4px;
+}
+
+.cbOption {
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #1a1a2e;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.cbOption:hover {
+  background: #f0e8fa;
+}
+
+.cbOptionSelected {
+  background: #ede4f8;
+  color: #652AA5;
+  font-weight: 600;
+}
+
+.salutationDropdown select {
+  display: none;
+}
+
+
+/* ************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************* */
+
+
+/* Check Box  */
+.checkBoxContainer_outer>div {
+  margin-top: 10px;
+  /* display: flex; */
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.checkBox_inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.checkBox_inner:hover {
+  background: #f0e8fa;
+}
+
+.checkBox_inner>input[type=checkbox] {
+  outline: none;
+  opacity: 1;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: #652AA5;
+  cursor: pointer;
+}
+
+.checkBox_inner label {
+  position: relative;
+  padding-left: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #1a1a2e;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkBox_inner label::before {
+  display: none;
+}
+
+.checkBox_inner label::after {
+  display: none;
+}
+
+.divOptions {
+  display: none;
+  flex-direction: column;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  max-height: 300px;
+  overflow-y: scroll;
+}
+
+/* .divOptions open state is now JS-controlled via .divOptions--open class */
+
+.divOptions--open {
+  display: block !important;
+}
+
+.customCombobox:focus-within+.optionsContainer {
+  display: block;
+}
+
+.optionsContainer {
+  max-width: 100%;
+  width: calc(100% - 4px);
+  box-sizing: border-box;
+}
+
+.multiDropdownContainer {
+  margin: 0 0 20px;
+  position: relative;
+}
+
+/* .customCombobox {
+  position: relative;
+} */
+
+.customCombobox span {
+  position: absolute;
+  right: 0;
+  top: 7px;
+  color: gray;
+  font-size: 19px;
+}
+
+.customCombobox input {
+  color: gray;
+  border: none;
+  border-bottom: 1px solid gray;
+  border-radius: unset;
+  background-color: transparent;
+}
+
+.customCombobox input:focus {
+  outline: none;
+}
+
+/* ── Multi-select search + scrollable list ──────────────────────────── */
+.msSearchWrap {
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid #e0d4f5;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.msSearchInput {
+  width: 100%;
+  border: 1px solid #c9b8e8;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #1a1a2e;
+  background: #faf9ff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.msSearchInput:focus {
+  border-color: #652AA5;
+  background: #fff;
+}
+
+.msCheckList {
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0;
+}
+
+
+.msCheckList::-webkit-scrollbar-thumb {
+  background: #c9b8e8;
+  border-radius: 4px;
+}
+
+.optionsContainer {
+  max-width: 100%;
+  width: calc(100% - 4px);
+  box-sizing: border-box;
+  border: 1px solid #e0d4f5;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(101,42,165,0.10);
+  overflow: hidden;
+}
+
+
+.divOptions label input {
+  width: 15px;
+}
+
+
+.searchformfld textarea {
+  width: 100%;
+  border: 1px solid gray;
+  border-radius: 10px;
+  resize: none;
+  padding: 5px 10px;
+  box-sizing: border-box;
+}
+
+.searchformfld textarea:focus {
+  outline: none;
+}
+
+/* .textareaBox {
+  margin: 40px 0 20px;
+} */
+
+.showData {
+  display: flex;
+  flex-direction: column;
+}
+
+.showDataContainer {
+  overflow: visible;
+}
+
+.showData__visible,
+.showData__hidden {
+  display: block;
+}
+
+/* ── Show More / Show Less — CSS class toggle approach ───────────────────
+   Extra fields and the Show Less button are always in the DOM but hidden
+   via CSS. Toggling .showData__expanded on the parent reveals them.
+   This keeps everything inside one scroll container with no height surprises. */
+.showData__extra {
+  display: none;
+}
+
+.showData__expanded .showData__extra {
+  display: flex;
+}
+
+/* ── Show More button ────────────────────────────────────────── */
+.showMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 7px 12px;
+  background: #faf7ff;
+  border: 1px dashed #c9b8e8;
+  border-radius: 8px;
+  color: #652AA5;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.showMoreBtn:hover {
+  background: #f0e8fa;
+  border-color: #8740D5;
+}
+
+.showMoreBtn--open {
+  border-style: solid;
+  border-color: #8740D5;
+}
+
+.showMoreBtn__label {
+  font-size: 12px;
+  color: #652AA5;
+}
+
+.showMoreBtn__icon {
+  font-size: 16px;
+  color: #652AA5;
+  transition: transform 0.2s;
+}
+
+.showMoreBtn--open .showMoreBtn__icon {
+  transform: rotate(180deg);
+}
+
+.alertBox {
+  /* display: none;
+  display: block; */
+  position: relative;
+  text-align: center;
+  border-radius: 5px;
+  padding: 5px 10px;
+  width: 100%;
+  max-width: 151px;
+  margin: auto;
+  color: white;
+  font-weight: 500;
+  opacity: 0;
+  transition: .2s ease-in-out;
+  background: red;
+  z-index: -10;
+}
+
+/* ── Recent Records button + dropdown ───────────────────────────────── */
+/* recentItemsBtn icon size handled by unified header icon rule above */
+
+/* ── Recent items new-item notification dot ─────────────────────────────── */
+#recentItemsBtn {
+  position: relative;
+}
+
+#recentItemsBtn .recentBadge {
+  position:       absolute;
+  top:            1px;
+  right:          1px;
+  width:          12px;
+  height:         12px;
+  background:     #e53935;
+  border-radius:  50%;
+  border:         2px solid #652AA5;
+  opacity:        0;
+  pointer-events: none;
+  transition:     opacity 0.3s ease;
+}
+
+#recentItemsBtn .recentBadge.recentBadge--visible {
+  opacity: 1;
+}
+
+.recentDropdown {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 44px;
+  width: 240px;
+  background: #fff;
+  border: 1px solid #e0d4f5;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(101,42,165,0.13);
+  z-index: 500;
+  overflow: hidden;
+}
+
+.recentDropdown--open {
+  display: block;
+}
+
+.recentDropdown__header {
+  padding: 9px 12px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #652AA5;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #f0e8fa;
+  text-transform: uppercase;
+}
+
+.recentDropdown__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+
+.recentDropdown__empty {
+  padding: 16px 12px;
+  font-size: 12px;
+  color: #aaa;
+  text-align: center;
+  font-style: italic;
+}
+
+.recentDropdown__item {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+  border-bottom: 1px solid #f7f4fc;
+}
+
+.recentDropdown__item:last-child {
+  border-bottom: none;
+}
+
+.recentDropdown__item:hover {
+  background: #f0e8fa;
+}
+
+.recentDropdown__key {
+  font-size: 11px;
+  font-weight: 700;
+  color: #652AA5;
+  letter-spacing: 0.3px;
+}
+
+.recentDropdown__name {
+  font-size: 13px;
+  color: #1a1a2e;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Propose Actions panel ───────────────────────────────────────── */
+.proposePanel {
+  margin: 8px 0 4px;
+  animation: fadeInDown 0.2s ease;
+}
+
+.proposePanel__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.proposePanel__generateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #652AA5, #8740D5);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.proposePanel__generateBtn:hover {
+  opacity: 0.88;
+}
+
+.proposePanel__generating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 8px;
+  font-size: 12px;
+  color: #652AA5;
+}
+
+.proposePanel__error {
+  font-size: 12px;
+  color: #b71111;
+  padding: 8px 0;
+}
+
+.proposePanel__cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #652AA5;
+  letter-spacing: 0.3px;
+  padding: 8px 0 6px;
+  border-bottom: 1px solid #e0d4f5;
+  margin-bottom: 8px;
+}
+
+/* ── Draft cards ─────────────────────────────────────────────────── */
+.proposeDraftCard {
+  border: 1.5px dashed #c9b8e8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #faf7ff;
+  position: relative;
+  transition: border-color 0.15s;
+}
+
+.proposeDraftCard--created {
+  border-style: solid;
+  border-color: #3d723d;
+  background: #f4fbf4;
+}
+
+.proposeDraftCard__tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #fff;
+  background: #8740D5;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-bottom: 5px;
+}
+
+.proposeDraftCard--created .proposeDraftCard__tag {
+  background: #3d723d;
+}
+
+.proposeDraftCard__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.proposeDraftCard__desc {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.proposeDraftCard__createBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid #652AA5;
+  border-radius: 6px;
+  background: #fff;
+  color: #652AA5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.proposeDraftCard__createBtn:hover:not(:disabled) {
+  background: #f0e8fa;
+}
+
+.proposeDraftCard__createBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  border-color: #ccc;
+  color: #aaa;
+}
+
+/* ── Submit overlay — spinner + result message ─────────────── */
+.submitOverlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.95);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 4px;
+}
+
+.submitOverlay__spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e0d4f5;
+  border-top-color: #652AA5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.submitOverlay__msg {
+  display: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 18px;
+  border-radius: 6px;
+  color: #fff;
+  max-width: 200px;
+  line-height: 1.4;
+}
+
+.submitOverlay--success .submitOverlay__msg {
+  background: #3d723d;
+}
+
+.submitOverlay--error .submitOverlay__msg {
+  background: #b71111;
+}
+
+.contactInfoContainer {
+  width: 100%;
+}
+
+#signBtn {
+  max-width: 70px;
+  display: none;
+  width: 100%;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  color: white;
+  background: #FF9425;
+  padding: 5px 10px;
+  border: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.multiDropdownContainer label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888 !important;
+  letter-spacing: 0.4px;
+  width: 180px;
+}
+
+.salutationDropdown>label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #888 !important;
+  margin-bottom: 4px;
+  transition: 0.5s ease-in-out;
+}
+
+.searchformfld label {
+  position: absolute;
+  left: 0;
+  top: 0px;
+  cursor: text;
+  color: #888 !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Add & Associate panel — shown on blankSuccessPage when no items found
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Panel wrapper — no overflow set here; .currentPage handles all scrolling */
+/* blankSuccessPage scroll is handled by the main rule below */
+
+.addAssociatePanel {
+  padding: 16px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* "No Orcanos items found" message */
+.addAssociateMsg {
+  font-size: 13px;
+  color: #555;
+  text-align: center;
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
+
+/* Field wrapper — label + select */
+.addAssociateField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Label above each selector */
+.aaLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #652AA5;
+  padding-left: 2px;
+}
+
+/* ── Add & Associate searchable combobox ─────────────────────────── */
+.aaSearchCombo {
+  position: relative;
+  width: 100%;
+}
+
+.aaComboTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border: 1.5px solid #652AA5;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  user-select: none;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.aaComboTrigger:focus,
+.aaComboTrigger:hover {
+  border-color: #8740D5;
+  box-shadow: 0 0 0 3px rgba(101,42,165,0.12);
+  outline: none;
+}
+
+.aaComboDisplay {
+  font-size: 13px;
+  color: #555;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aaComboChevron {
+  font-size: 18px;
+  color: #652AA5;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.aaComboDropdown {
+  display: none;
+  position: fixed;  /* JS sets exact coords via getBoundingClientRect */
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #e0d4f5;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(101,42,165,0.13);
+  overflow: hidden;
+}
+
+.aaComboDropdown.aaComboOpen {
+  display: block;
+}
+
+.aaComboOption {
+  padding: 7px 12px;
+  font-size: 13px;
+  color: #1a1a2e;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background 0.1s;
+}
+
+.aaComboOption:hover {
+  background: #f0e8fa;
+}
+
+.aaComboOption.cbOptionSelected {
+  background: #ede4f8;
+  color: #652AA5;
+  font-weight: 600;
+}
+
+/* Wrapper gives us the custom chevron icon */
+.aaSelectWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The <select> itself */
+.aaSelect {
+  width: 100%;
+  padding: 9px 36px 9px 12px;
+  border: 1.5px solid #652AA5;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aaSelect:focus {
+  border-color: #8740D5;
+  box-shadow: 0 0 0 3px rgba(101,42,165,0.12);
+}
+
+.aaSelect:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-color: #ccc;
+}
+
+/* Chevron icon overlaid on the right of the select */
+.aaSelectIcon {
+  position: absolute;
+  right: 10px;
+  font-size: 18px;
+  color: #652AA5;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Add & Associate action button */
+.addAssociateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+  margin-top: 8px;
+  /* Wireframe style — transparent with purple border */
+  background:   transparent;
+  color:        #652AA5;
+  border:       2px solid #652AA5;
+  box-shadow:   none;
+}
+
+.addAssociateBtn .material-symbols-outlined {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.addAssociateBtn:hover {
+  background:  linear-gradient(135deg, #652AA5 0%, #8740D5 100%);
+  color:       #fff;
+  box-shadow:  0 5px 14px rgba(101,42,165,0.35);
+  transform:   translateY(-1px);
+  border-color: transparent;
+}
+
+.addAssociateBtn:active {
+  transform: translateY(0);
+}
+
+.addAssociateBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Clip & Add — teal wireframe ─────────────────────────────────────────── */
+.clipAddBtn {
+  background:   transparent !important;
+  color:        #126b5e !important;
+  border:       2px solid #1a8a7a !important;
+  box-shadow:   none !important;
+  margin-top:   6px !important;
+}
+.clipAddBtn:hover {
+  background:  linear-gradient(to bottom, #1a8a7a 0%, #126b5e 100%) !important;
+  color:       #fff !important;
+  border-color: transparent !important;
+  box-shadow:  0 5px 14px rgba(26,138,122,0.35) !important;
+}
+
+/* ── Propose Actions — orange wireframe ─────────────────────────────────── */
+.emailProposeBtn {
+  background:   transparent !important;
+  color:        #c05e00 !important;
+  border:       2px solid #FF9425 !important;
+  box-shadow:   none !important;
+  margin-top:   6px !important;
+  display:      flex;
+  align-items:  center;
+  gap:          6px;
+}
+.emailProposeBtn:hover {
+  background:  linear-gradient(to bottom, #FF9425 0%, #e07010 100%) !important;
+  color:       #fff !important;
+  border-color: transparent !important;
+  box-shadow:  0 5px 14px rgba(255,148,37,0.35) !important;
+}
+
+/* Status message below the button */
+.addAssociateStatus {
+  display: none;
+  font-size: 12px;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.addAssociateStatus--ok {
+  background: rgba(101,42,165,0.08);
+  color: #652AA5;
+  border: 1px solid rgba(101,42,165,0.20);
+}
+
+.addAssociateStatus--error {
+  background: rgba(220,38,38,0.07);
+  color: #b91c1c;
+  border: 1px solid rgba(220,38,38,0.20);
+}
+
+/* ── Skeleton / shimmer cards shown while items are streaming in ─────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+.cardSkeleton .mailBox_inner {
+  cursor: default;
+}
+
+.skeletonLine {
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ececec 25%, #f5f5f5 50%, #ececec 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.skeletonLine--id     { height: 11px; width: 45%; margin-bottom: 8px; }
+.skeletonLine--name   { height: 13px; width: 85%; margin-bottom: 6px; }
+.skeletonLine--status { height: 11px; width: 55%; }
+
+/* ── Add & Associate attachment upload progress bar ─────────────────────── */
+.attachProgress {
+  margin: 8px 0 4px;
+  font-size: 11px;
+  color: #652AA5;
+  font-weight: 600;
+}
+
+.attachProgressBar {
+  width: 100%;
+  height: 6px;
+  background: #e8dff5;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.attachProgressBar__fill {
+  height: 100%;
+  background: #652AA5;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* ── Update Existing Record — teal-orange wireframe ──────────────────────── */
+.updateExistingBtn {
+  background:   transparent !important;
+  color:        #7b2d9e !important;
+  border:       2px solid #7b2d9e !important;
+  box-shadow:   none !important;
+  margin-top:   6px !important;
+}
+.updateExistingBtn:hover {
+  background:  linear-gradient(135deg, #7b2d9e 0%, #652AA5 100%) !important;
+  color:       #fff !important;
+  border-color: transparent !important;
+  box-shadow:  0 5px 14px rgba(101,42,165,0.35) !important;
+}
+
+.updateExistingPanel {
+  background:    #faf7ff;
+  border:        1px solid #e0d4f5;
+  border-radius: 8px;
+  padding:       12px;
+  margin-top:    6px;
+  display:       flex;
+  flex-direction: column;
+  gap:           8px;
+}
+
+.updateWiIdInput {
+  width:         100%;
+  box-sizing:    border-box;
+}
+
+.updateExistingConfirmBtn {
+  background:   linear-gradient(135deg, #652AA5 0%, #8740D5 100%) !important;
+  color:        #fff !important;
+  border:       none !important;
+  margin-top:   2px !important;
+}
+.updateExistingConfirmBtn:hover {
+  opacity: 0.9 !important;
+}
+
+
+.clipAddPanel {
+  margin-top:    10px;
+  padding:       10px 0 4px;
+  border-top:    1px solid #e8dff5;
+}
+
+.clipAddField {
+  margin-bottom: 8px;
+}
+
+.clipTitleWrapper {
+  display:        flex;
+  align-items:    center;
+  gap:            6px;
+  position:       relative;
+}
+
+.clipTitleInput {
+  width:          100%;
+  padding:        8px 10px;
+  border:         1.5px solid #c9b8e8;
+  border-radius:  6px;
+  font-size:      13px;
+  color:          #333;
+  background:     #faf8ff;
+  box-sizing:     border-box;
+  outline:        none;
+  transition:     border-color 0.2s;
+}
+.clipTitleInput:focus {
+  border-color:   #652AA5;
+  background:     #fff;
+}
+.clipTitleInput:disabled {
+  background:     #f0e8fa;
+  color:          #999;
+}
+
+/* Spinning progress icon next to title input */
+.clipTitleSpinner {
+  font-size:      18px;
+  color:          #652AA5;
+  flex-shrink:    0;
+  animation:      spin 1s linear infinite;
+}
+
+.clipAddConfirmBtn {
+  width:          100%;
+  justify-content: center;
+}
+
+/* ── Settings — Anthropic API key section ───────────────────────────────── */
+.apiKeySection {
+  padding:      12px 16px 8px;
+  margin-top:   4px;
+}
+
+.apiKeyLabel {
+  display:      block;
+  font-size:    11px;
+  font-weight:  700;
+  color:        #652AA5;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.apiKeyHint {
+  font-weight:  400;
+  color:        #999;
+  text-transform: none;
+  font-size:    10px;
+  margin-left:  4px;
+}
+
+.apiKeyInputWrapper {
+  display:      flex;
+  align-items:  center;
+  gap:          4px;
+  margin-bottom: 6px;
+}
+
+.apiKeyInput {
+  flex:         1 1 auto;
+  padding:      7px 10px;
+  border:       1.5px solid #c9b8e8;
+  border-radius: 6px;
+  font-size:    12px;
+  color:        #333;
+  background:   #faf8ff;
+  outline:      none;
+  min-width:    0;
+  font-family:  monospace;
+}
+.apiKeyInput:focus { border-color: #652AA5; background: #fff; }
+
+.apiKeyToggleBtn {
+  background:   none;
+  border:       none;
+  cursor:       pointer;
+  color:        #999;
+  padding:      4px;
+  display:      flex;
+  align-items:  center;
+  flex-shrink:  0;
+}
+.apiKeyToggleBtn:hover { color: #652AA5; }
+
+.apiKeySaveBtn {
+  width:        100%;
+  padding:      7px;
+  border:       none;
+  border-radius: 6px;
+  background:   #652AA5;
+  color:        #fff;
+  font-size:    12px;
+  font-weight:  600;
+  cursor:       pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.apiKeySaveBtn:hover { background: #4a1d8a; }
+
+.apiKeyStatus {
+  font-size:    11px;
+  margin-top:   5px;
+  min-height:   16px;
+  color:        #999;
+}
+.apiKeyStatus--ok { color: #3d723d; font-weight: 600; }
+
+/* ── Settings divider between input sections and action links ─────────── */
+.settingsDivider {
+  border: none;
+  border-top: 1px solid #e8dff5;
+  margin: 12px 16px 8px;
+}

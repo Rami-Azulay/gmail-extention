@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Orcanos Chrome Extension — Help</title>
+<style>
+  /* ── Fonts ─────────────────────────────────────────────────────────────── */
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Mono:wght@400;500&display=swap');
+
+  /* ── Variables ─────────────────────────────────────────────────────────── */
+  :root {
+    --purple:       #652AA5;
+    --purple-deep:  #4a1d8a;
+    --purple-pale:  #f0e8fa;
+    --purple-mid:   #c9b8e8;
+    --orange:       #FF9425;
+    --orange-pale:  #fff4e6;
+    --teal:         #1a8a7a;
+    --teal-pale:    #e6f4f2;
+    --text:         #1a1a2e;
+    --text-soft:    #5a5a7a;
+    --bg:           #faf9ff;
+    --white:        #ffffff;
+    --border:       #e8dff5;
+    --radius:       12px;
+    --shadow:       0 4px 24px rgba(101,42,165,0.10);
+    --shadow-hover: 0 8px 32px rgba(101,42,165,0.18);
+  }
+
+  /* ── Reset ─────────────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Base ──────────────────────────────────────────────────────────────── */
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────────────────────────── */
+  .site-header {
+    background: linear-gradient(135deg, var(--purple-deep) 0%, var(--purple) 60%, #8b45c8 100%);
+    color: var(--white);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(255,148,37,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+  }
+  .site-header .inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .header-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--orange);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.6; transform: scale(1.3); }
+  }
+  .site-header h1 {
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .site-header h1 span { color: var(--orange); }
+  .site-header p {
+    font-size: 16px;
+    font-weight: 300;
+    opacity: 0.88;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .version-pill {
+    display: inline-block;
+    margin-top: 18px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 8px;
+    padding: 3px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  /* ── Nav ────────────────────────────────────────────────────────────────── */
+  .toc {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(101,42,165,0.06);
+  }
+  .toc-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 10px 0;
+  }
+  .toc-inner::-webkit-scrollbar { display: none; }
+  .toc-inner a {
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .toc-inner a:hover {
+    background: var(--purple-pale);
+    color: var(--purple);
+  }
+
+  /* ── Layout ─────────────────────────────────────────────────────────────── */
+  .main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ── Section ────────────────────────────────────────────────────────────── */
+  .section {
+    margin-bottom: 48px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .section:hover { box-shadow: var(--shadow-hover); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-purple { background: var(--purple-pale); color: var(--purple); }
+  .icon-orange { background: var(--orange-pale); color: var(--orange); }
+  .icon-teal   { background: var(--teal-pale);   color: var(--teal);   }
+
+  .section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+  .section-header .tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .tag-new  { background: #e8f5e9; color: #2e7d32; }
+  .tag-ai   { background: var(--orange-pale); color: #b96a00; }
+  .tag-core { background: var(--purple-pale); color: var(--purple-deep); }
+
+  .section-body { padding: 24px 28px; }
+  .section-body p { color: var(--text-soft); margin-bottom: 16px; }
+  .section-body p:last-child { margin-bottom: 0; }
+
+  /* ── Steps ──────────────────────────────────────────────────────────────── */
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .steps li .step-content { flex: 1; }
+  .steps li strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .steps li span   { color: var(--text-soft); font-size: 14px; }
+
+  /* ── Tip box ─────────────────────────────────────────────────────────────── */
+  .tip {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: var(--purple-pale);
+    border: 1px solid var(--purple-mid);
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+  .tip-icon { font-size: 18px; flex-shrink: 0; line-height: 1.5; }
+  .tip p    { margin: 0; font-size: 14px; color: var(--purple-deep); }
+
+  .tip.tip-orange {
+    background: var(--orange-pale);
+    border-color: #ffd08a;
+  }
+  .tip.tip-orange p { color: #7a4500; }
+
+  .tip.tip-teal {
+    background: var(--teal-pale);
+    border-color: #a0d4cd;
+  }
+  .tip.tip-teal p { color: #0d5047; }
+
+  /* ── Feature grid ────────────────────────────────────────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .feature-card {
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .feature-card .fc-icon { font-size: 22px; margin-bottom: 8px; }
+  .feature-card strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+  .feature-card span   { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+
+  /* ── Kbd ─────────────────────────────────────────────────────────────────── */
+  kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    background: var(--white);
+    border: 1px solid #ccc;
+    border-bottom: 2px solid #bbb;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* ── Divider ─────────────────────────────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* ── Footer ──────────────────────────────────────────────────────────────── */
+  .site-footer {
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+  .site-footer a { color: var(--purple); text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="inner">
+    <div class="header-badge"><span class="dot"></span> User Guide</div>
+    <h1>Orcanos <span>Chrome Extension</span></h1>
+    <p>Your intelligent Gmail companion for Orcanos ALM — create, track, and manage work items directly from your inbox.</p>
+    <div class="version-pill" id="versionPill">v1.0.0.271</div>
+  </div>
+</header>
+
+<!-- ── Navigation ──────────────────────────────────────────────────────────── -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#getting-started">Getting Started</a>
+    <a href="#email-scanning">Email Scanning</a>
+    <a href="#card-view">Card View</a>
+    <a href="#ai-summary">AI Summary</a>
+    <a href="#propose-actions">Propose Actions</a>
+    <a href="#edit-mode">Edit Mode</a>
+    <a href="#add-associate">Add &amp; Associate</a>
+    <a href="#email-attachment">Email Attachment</a>
+    <a href="#clip-add">Clip &amp; Add</a>
+    <a href="#recent-records">Recent Records</a>
+    <a href="#esign">e-Sign</a>
+    <a href="#settings">Settings</a>
+    <a href="#tips">Tips &amp; Tricks</a>
+  </div>
+</nav>
+
+<!-- ── Main ────────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Getting Started -->
+  <section class="section" id="getting-started">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🚀</div>
+      <h2>Getting Started</h2>
+      <span class="tag tag-core">First Steps</span>
+    </div>
+    <div class="section-body">
+      <p>The Orcanos Chrome Extension adds a sidebar panel to Gmail that lets you interact with your Orcanos ALM system without leaving your inbox.</p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Install the extension</strong>
+            <span>Load the unpacked extension in Chrome via <kbd>chrome://extensions</kbd> → Enable Developer Mode → Load Unpacked.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Open Gmail</strong>
+            <span>Navigate to <a href="https://mail.google.com" target="_blank">mail.google.com</a>. The Orcanos icon appears in your Chrome toolbar.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Click the Orcanos icon</strong>
+            <span>The panel slides in on the right side of Gmail. Enter your Orcanos URL, username, and password to log in.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Select any email</strong>
+            <span>The extension automatically scans the email body and shows matching Orcanos items, or offers to create a new record if none are found.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <p><strong>Logging in — URL format:</strong></p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🔗</div>
+          <strong>URL format</strong>
+          <span>Must start with <code>https://</code> and include your Orcanos organisation name. Example: <code>https://app.orcanos.com/yourorg</code></span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🌐</div>
+          <strong>Supported hosts</strong>
+          <span><code>app.orcanos.com</code>, <code>us.orcanos.com</code>, <code>eu.orcanos.com</code>, <code>il.orcanos.com</code> — the extension validates the URL before submitting.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">⏱️</div>
+          <strong>10-second timeout</strong>
+          <span>If the login request takes longer than 10 seconds, the spinner stops and a timeout message is shown — no more indefinite loading.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">💬</div>
+          <strong>Helpful error messages</strong>
+          <span>If login fails, the panel shows a specific inline message — wrong URL, wrong credentials, or network issue — so you know exactly what to fix.</span>
+        </div>
+      </div>
+      <div class="tip tip-teal">
+        <span class="tip-icon">💾</span>
+        <p><strong>URL is remembered:</strong> After logging out, your Orcanos URL is saved and pre-filled next time you open the login form — so you only need to re-enter your username and password.</p>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">💡</span>
+        <p>The extension works across <strong>Inbox</strong>, <strong>Sent</strong>, <strong>Labels/Tags</strong>, and <strong>Search results</strong> — anywhere you can open an email in Gmail.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Email Scanning -->
+  <section class="section" id="email-scanning">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🔍</div>
+      <h2>Automatic Email Scanning</h2>
+      <span class="tag tag-core">Core Feature</span>
+    </div>
+    <div class="section-body">
+      <p>Every time you open an email, the extension automatically scans the body for Orcanos item links. This happens in the background — you just click and the panel updates.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">⚡</div>
+          <strong>Streaming Cards</strong>
+          <span>Items appear one by one as they load — no waiting for all results before you can act.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🏷️</div>
+          <strong>Works Everywhere</strong>
+          <span>Inbox, labels, tags, search — any email in any Gmail view is supported.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔄</div>
+          <strong>Auto Session Refresh</strong>
+          <span>Session expires? The extension re-authenticates silently and retries automatically.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🎯</div>
+          <strong>Smart Navigation</strong>
+          <span>Switching between emails instantly clears old results and scans fresh content.</span>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">🔄</span>
+        <p>Use the <strong>↺ Refresh</strong> button in the header to force a full re-scan and clear the item cache if results look stale.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Card View -->
+  <section class="section" id="card-view">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🃏</div>
+      <h2>Card View — Reading Item Details</h2>
+      <span class="tag tag-core">Core Feature</span>
+    </div>
+    <div class="section-body">
+      <p>When Orcanos item links are found in an email, they appear as cards in the panel — one card per item, showing the type, ID, name, and status.</p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Click any card</strong>
+            <span>Opens the full read-only detail view with all fields of that work item.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>View full details</strong>
+            <span>The first 5 fields are shown by default. If the record has more, a <strong>"Show N more fields"</strong> button appears at the bottom — click it to expand all fields. Click again to collapse.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Summarize this record</strong>
+            <span>Press the <strong>Summarize this record</strong> button (with the Claude ✦ icon) to generate an AI summary of the record. See <a href="#ai-summary">AI Summary</a> for full details.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Open in Orcanos</strong>
+            <span>Press the <strong>View in Orcanos</strong> link to open the item in a new browser tab.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Press ← Back</strong>
+            <span>Returns you to the card list without re-scanning the email.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <p><strong>Special card types:</strong></p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">✍️</div>
+          <strong>e-Sign Cards</strong>
+          <span>Items pending signature show a purple Draw icon. Tap to open the signing workflow.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">⬇️</div>
+          <strong>Download Cards</strong>
+          <span>Items with downloadable files show a blue Download button directly on the card.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Summary -->
+  <section class="section" id="ai-summary">
+    <div class="section-header">
+      <div class="section-icon icon-purple">✦</div>
+      <h2>AI Summary</h2>
+      <span class="tag tag-new">New in v1.0.0.271</span>
+    </div>
+    <div class="section-body">
+      <p>When viewing a record in detail mode, the <strong>Summarize this record</strong> button uses Claude AI to generate a concise natural-language summary of the item — pulling together all its fields, status, priority, and key details into a single paragraph you can read at a glance.</p>
+      <div class="divider"></div>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Open any record in view mode</strong>
+            <span>Click a card from the email scan results, or open one from the Recent Records list.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Press "Summarize this record"</strong>
+            <span>The button appears in the action row beneath the <em>Record Info</em> heading, with the Claude ✦ icon on the left. A spinner confirms the request is in progress.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Read the AI summary</strong>
+            <span>A summary box expands below the button, showing a concise prose summary of up to 30 words — covering the record's name, status, priority, and any other significant field values.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Press again to collapse</strong>
+            <span>Clicking the button a second time hides the summary box.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🧠</div>
+          <strong>Powered by Claude</strong>
+          <span>Uses <code>claude-sonnet-4-6</code> via the Anthropic API. All field values are sent to Claude to produce the summary.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📋</div>
+          <strong>All fields considered</strong>
+          <span>Every non-empty field on the record — name, status, priority, category, dates, assigned to, custom fields — is included in the AI prompt.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">⚡</div>
+          <strong>Instant toggle</strong>
+          <span>The summary box animates in below the button and can be dismissed with a second click. No page reload or navigation needed.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔑</div>
+          <strong>Requires API key</strong>
+          <span>The button is active only when an Anthropic API key is saved in Settings. Without a key, the button is greyed out with a tooltip explaining what to do.</span>
+        </div>
+      </div>
+      <div class="tip tip-teal">
+        <span class="tip-icon">🔑</span>
+        <p><strong>Setting up your API key:</strong> Go to <strong>Settings</strong> (gear icon in the header) → paste your <code>sk-ant-…</code> key into the Anthropic API Key field → press <strong>Save Key</strong>. Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. The key is stored locally in your browser only.</p>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">🔒</span>
+        <p>Record field data is sent directly from your browser to Anthropic's API — it does not pass through the Orcanos backend or any third-party server.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Edit Mode -->
+  <section class="section" id="edit-mode">
+    <div class="section-header">
+      <div class="section-icon icon-purple">✏️</div>
+      <h2>Edit Mode — Updating Work Items</h2>
+      <span class="tag tag-core">Core Feature</span>
+    </div>
+    <div class="section-body">
+      <p>From the card detail view, you can edit and save changes to any Orcanos work item without leaving Gmail.</p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Open a card detail view</strong>
+            <span>Click any item card to see its read-only field view labelled <em>Record Info</em>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Press Edit</strong>
+            <span>The editable form appears under the <em>Record Info</em> heading with all modifiable fields.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Update fields</strong>
+            <span>All field types are supported — free text, dates, numeric, HTML, single-select dropdowns, and multi-select lists. Dropdown and multi-select fields are <strong>sorted A→Z</strong> and include a <strong>type-to-filter search box</strong> for quick keyboard selection in long lists.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Press Submit</strong>
+            <span>A <strong>spinner overlay</strong> confirms the save is in progress. On success, a green <em>"Record updated successfully"</em> message appears at centre screen before returning to the read-only detail view with updated values. On error, a red message appears and Submit re-enables for retry.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Press Edit again to continue editing</strong>
+            <span>You can edit → Submit → edit → Submit as many times as needed without leaving the item.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <p><strong>Field type highlights:</strong></p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🔽</div>
+          <strong>Single-Select (Combobox)</strong>
+          <span>Options sorted A→Z. Click to open a searchable dropdown — type to instantly filter the list by keyword.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">☑️</div>
+          <strong>Multi-Select</strong>
+          <span>Options sorted A→Z in a scrollable panel with a filter input at the top. Check multiple values — your selections show as a comma-separated summary.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📅</div>
+          <strong>Date Fields</strong>
+          <span>Native date picker — click the calendar icon or type a date directly.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📝</div>
+          <strong>Text &amp; HTML</strong>
+          <span>Free-text and rich-text fields accept plain text or HTML content.</span>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">📌</span>
+        <p>The Submit button is always visible at the bottom of the edit panel regardless of scroll position. Scroll through all fields, then press Submit when ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add & Associate -->
+  <section class="section" id="add-associate">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🔗</div>
+      <h2>Add &amp; Associate</h2>
+      <span class="tag tag-core">Core Feature</span>
+    </div>
+    <div class="section-body">
+      <p>When an email has no Orcanos links, the extension offers to create a new work item directly from the email content and link it to your Orcanos project pool.</p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Select a project</strong>
+            <span>Choose from the dropdown — your projects load from the Orcanos session cache instantly.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Select a record type</strong>
+            <span>Choose the item type (Risk, Defect, Requirement, etc.) based on the email content.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>(Optional) Highlight text</strong>
+            <span>Mouse-select any text in the email body <em>before</em> pressing Add &amp; Associate. That text will be highlighted in yellow in the record's description.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Press Add &amp; Associate</strong>
+            <span>The extension creates the record using the email subject as the title and the email body as the description, then attaches the full email as an <code>.eml</code> file and uploads any Gmail file attachments to the new record.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>View the new card</strong>
+            <span>The newly created item appears as a card in the panel with its Orcanos ID. Click it to view the full record including attachments.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="tip tip-orange">
+        <span class="tip-icon">✨</span>
+        <p><strong>Yellow Highlight Tip:</strong> Select text in the email body with your mouse, then click elsewhere in Gmail to confirm the selection, then open the Orcanos panel and press Add &amp; Associate. The selected text will appear highlighted in yellow inside the Orcanos description field.</p>
+      </div>
+      <div class="tip tip-teal">
+        <span class="tip-icon">📎</span>
+        <p><strong>Attachments are automatic:</strong> The email itself is always attached as an <code>.eml</code> file. Any files attached to the Gmail message are also uploaded to the Orcanos record automatically — no extra steps needed. See <a href="#email-attachment">Email Attachment</a> for full details.</p>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">💾</span>
+        <p><strong>Selection is remembered:</strong> The last project and record type you chose are saved automatically. The next time you open a no-items email, the panel restores your previous selection so the Add &amp; Associate and Clip &amp; Add buttons are ready to use immediately.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Email Attachment -->
+  <section class="section" id="email-attachment">
+    <div class="section-header">
+      <div class="section-icon icon-teal">📎</div>
+      <h2>Email Attachment</h2>
+      <span class="tag tag-new">New in v1.0.0.271</span>
+    </div>
+    <div class="section-body">
+      <p>When you create a new record using Add &amp; Associate or Clip &amp; Add, the extension automatically attaches the source email and any files attached to it directly to the newly created Orcanos item — giving your team full traceability from record to original email thread.</p>
+      <div class="divider"></div>
+      <p><strong>What gets attached:</strong></p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">📧</div>
+          <strong>Email as .eml file</strong>
+          <span>The full email — headers, body, and inline content — is packaged as an industry-standard <code>.eml</code> file and uploaded as the primary attachment.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📁</div>
+          <strong>Gmail file attachments</strong>
+          <span>Any files attached to the Gmail message (PDFs, images, documents, etc.) are detected and uploaded to the Orcanos record automatically.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📊</div>
+          <strong>Upload progress bar</strong>
+          <span>A progress indicator shows each file being uploaded in sequence — <em>Uploading 1 / 3</em>, <em>2 / 3</em> — so you always know where things stand.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔗</div>
+          <strong>Linked to the record</strong>
+          <span>All attachments are associated with the specific Orcanos item ID created from that email — viewable directly in Orcanos.</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p><strong>How it works step by step:</strong></p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Gmail attachments are downloaded immediately</strong>
+            <span>As soon as you press the button, all Gmail file attachments are downloaded in parallel while their access links are still valid. This happens before any record is created.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Record is created in Orcanos</strong>
+            <span>The new work item is created with the email subject as the title and the email body as the description. Its Orcanos ID is returned from the API.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Email is packaged and uploaded as .eml</strong>
+            <span>The extension builds an <code>.eml</code> file from the email subject, sender, date, and full HTML body (including any yellow-highlighted text) and uploads it first.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Pre-downloaded files are uploaded in sequence</strong>
+            <span>Each Gmail attachment is uploaded to the record using the binary already held in memory — no re-fetching needed at this stage.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>New card appears in the panel</strong>
+            <span>Once all uploads complete, the record is shown as a card in the Orcanos panel with a summary of how many files were attached.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="tip tip-teal">
+        <span class="tip-icon">💡</span>
+        <p>The upload uses the <strong>Orcanos <code>QW_Add_Attachment</code> API</strong> with <code>Attachment_Type: FILE</code>. Files are sent as a <code>Blob</code> via <code>multipart/form-data</code> — binary attachments are decoded from Base64 before upload to preserve file integrity.</p>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">ℹ️</span>
+        <p>Gmail attachment downloads run directly inside the Gmail tab, where the extension has full access to your Gmail session. If a file fails to download, the <code>.eml</code> upload still proceeds and the record is created successfully — the failed file is skipped with a warning in the progress bar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clip & Add -->
+  <section class="section" id="clip-add">
+    <div class="section-header">
+      <div class="section-icon icon-teal">📋</div>
+      <h2>Clip &amp; Add</h2>
+      <span class="tag tag-ai">AI-Powered</span>
+    </div>
+    <div class="section-body">
+      <p>Create a new Orcanos work item from anything in your clipboard — text, rich content, images, or a mix — without needing an email link.</p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Copy content to your clipboard</strong>
+            <span>Select and copy any text, screenshot, or rich content from any source — a webpage, document, spreadsheet, or image.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Select project and record type in the panel</strong>
+            <span>Both dropdowns must be filled before the Clip &amp; Add button appears.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Press Clip &amp; Add</strong>
+            <span>The extension reads your clipboard and sends the text to Claude AI, which generates a suggested work item title in 5–10 words.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Review and edit the AI title</strong>
+            <span>The suggested title appears in an editable field. Refine it to your liking before creating the record.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Press Create Record</strong>
+            <span>The new item is created in the project pool with the clipboard content as the description, then shown as a card in the panel.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="tip tip-orange">
+        <span class="tip-icon">🤖</span>
+        <p><strong>Requires Anthropic API key:</strong> Go to Settings → paste your <code>sk-ant-…</code> key → Save Key. Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. The key is stored locally in your browser — never sent to any server except Anthropic directly.</p>
+      </div>
+      <div class="divider"></div>
+      <p><strong>What types of clipboard content work:</strong></p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">📝</div>
+          <strong>Plain Text</strong>
+          <span>Copied text from anywhere — terminal output, notes, chat messages.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🌐</div>
+          <strong>Rich Text / HTML</strong>
+          <span>Content copied from webpages, emails, or documents — formatting preserved.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🖼️</div>
+          <strong>Images</strong>
+          <span>Screenshots or copied images are embedded in the description.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🎨</div>
+          <strong>Mixed Content</strong>
+          <span>Text with inline images — the full clipboard is captured.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Records -->
+  <section class="section" id="recent-records">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🕐</div>
+      <h2>Recent Records</h2>
+      <span class="tag tag-new">New in v1.0.0.120</span>
+    </div>
+    <div class="section-body">
+      <p>The Recent Records button in the panel header gives you instant access to the last 10 Orcanos items you opened in view mode — from any email, any session.</p>
+      <div class="divider"></div>
+      <p><strong>How to use it:</strong></p>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Click the history icon (↺) in the header</strong>
+            <span>The recent records button sits to the left of the Refresh button in the panel header. It matches the same white icon style.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Browse the list</strong>
+            <span>A dropdown shows up to 10 recent items, each displaying the <strong>item key</strong> (e.g. <code>RISK-51234</code>) in purple and the first 30 characters of the record name below it.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Click any item to open it</strong>
+            <span>The item opens directly in <strong>View mode</strong> (Record Info) — exactly as if you had clicked it from an email card. The panel switches cleanly to the detail view.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Continue working normally</strong>
+            <span>From the view mode you can: press <strong>Edit</strong> to modify the record, click the <strong>history icon</strong> again to open another recent item, or press <strong>← Back</strong> to return to the previous panel state.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">💾</div>
+          <strong>Persists across sessions</strong>
+          <span>The recent list is stored in local browser storage — it survives page refreshes, email navigation, and browser restarts.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔝</div>
+          <strong>Always most recent first</strong>
+          <span>Each time you open an item it moves to the top. The same item never appears twice in the list.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔢</div>
+          <strong>Up to 10 items</strong>
+          <span>Holds the last 10 unique records. Older entries roll off automatically as new ones are added.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📭</div>
+          <strong>Empty state</strong>
+          <span>If no items have been opened yet, the dropdown shows <em>"No recent items found"</em> — it will populate as you start viewing records.</span>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">💡</span>
+        <p>The recent list is populated automatically every time you open any item in view mode — whether from an email card, the recent list itself, or an Add &amp; Associate result. No manual action required.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Propose Actions -->
+  <section class="section" id="propose-actions">
+    <div class="section-header">
+      <div class="section-icon icon-purple">⚡</div>
+      <h2>Propose Actions</h2>
+      <span class="tag tag-new">Updated v1.0.0.172</span>
+    </div>
+    <div class="section-body">
+      <p>Propose Actions uses Claude AI to analyse email context and suggest follow-up work items as draft cards. It is available in <strong>two places</strong>:</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">📋</div>
+          <strong>On a Record (View mode)</strong>
+          <span>Open any card in view mode. Press <em>Propose Actions</em> below "Summarize this record". Claude uses the record fields and email body as context.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📧</div>
+          <strong>On any Email (Add &amp; Associate panel)</strong>
+          <span>When no Orcanos items are found in an email, an orange <em>Propose Actions</em> button appears below Clip &amp; Add. Claude uses the email subject and body only.</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="steps">
+        <li><div class="step-num">1</div><div class="step-content"><strong>Select a project</strong><span>A project dropdown appears. Pre-fills from your last used project. Item types load automatically when a project is selected.</span></div></li>
+        <li><div class="step-num">2</div><div class="step-content"><strong>Press Generate Proposals</strong><span>Claude analyses the context and returns up to 4 suggested work items with a short title and description each.</span></div></li>
+        <li><div class="step-num">3</div><div class="step-content"><strong>Select a record type per card</strong><span>Each draft card has its own searchable Record Type dropdown. The Create button is disabled until a type is chosen.</span></div></li>
+        <li><div class="step-num">4</div><div class="step-content"><strong>Press Create</strong><span>Creates the item in Orcanos. The card turns green showing the new item ID. Created items are saved to Recent Records automatically.</span></div></li>
+      </ul>
+      <div class="tip tip-teal">
+        <span class="tip-icon">🔑</span>
+        <p>Requires an Anthropic API key in Settings. After saving a new key, the Propose Actions button activates immediately — no reload needed.</p>
+      </div>
+    </div>
+  </section>
+      <div class="divider"></div>
+      <ul class="steps">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Open a record in view mode</strong>
+            <span>Click any card from the email scan or the Recent Records list.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Press "Propose Actions"</strong>
+            <span>The button appears below "Summarize this record". A panel opens with a project selector.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Select a project and press Generate Proposals</strong>
+            <span>Choose the Orcanos project where new items should be created, then press <em>Generate Proposals</em>. Claude analyses all record fields and the email body to produce up to 4 suggested follow-up actions.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Review the draft cards</strong>
+            <span>Each proposed action appears as a draft card with a title and short description. Cards are marked <em>Proposed</em> — they have not yet been created in Orcanos.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Select a record type for each card</strong>
+            <span>Each card has its own searchable <strong>Record Type</strong> dropdown. Select the appropriate type for that action — each card can have a different type. The <strong>Create</strong> button is disabled until a type is chosen.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <strong>Press Create</strong>
+            <span>Creates the item in Orcanos with the proposed title and description. The card border turns green and the tag updates to show the new item ID. Created items are automatically added to your Recent Records list.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="divider"></div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🧠</div>
+          <strong>Powered by Claude</strong>
+          <span>Uses <code>claude-sonnet-4-6</code>. All record fields and email body text are included in the AI prompt for context.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🎯</div>
+          <strong>Per-card record type</strong>
+          <span>Each proposed action can be created as a different record type — Risk, Defect, Action Item, Requirement — based on the nature of the action.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🔒</div>
+          <strong>Create button gated</strong>
+          <span>The Create button on each card is disabled until the user selects a record type, preventing accidental creation with no type assigned.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🕐</div>
+          <strong>Saved to Recent Records</strong>
+          <span>Each item created via Propose Actions is automatically added to the Recent Records list for quick access later.</span>
+        </div>
+      </div>
+      <div class="tip tip-teal">
+        <span class="tip-icon">🔑</span>
+        <p>Requires an Anthropic API key saved in Settings. Without a key, the button is greyed out.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- e-Sign -->
+  <section class="section" id="esign">
+    <div class="section-header">
+      <div class="section-icon icon-orange">✍️</div>
+      <h2>e-Sign Workflow</h2>
+      <span class="tag tag-core">Core Feature</span>
+    </div>
+    <div class="section-body">
+      <p>When an email contains a document awaiting your electronic signature, the extension detects it and shows a locked card with dedicated action buttons.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">🟣</div>
+          <strong>Draw Icon (Purple)</strong>
+          <span>Opens the Orcanos e-signature workflow for that document in a new tab.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🟠</div>
+          <strong>Open Icon (Orange)</strong>
+          <span>Opens the item in Orcanos for read-only viewing without triggering the signature flow.</span>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">🔒</span>
+        <p>e-Sign cards are <strong>locked</strong> — they show a <em>"Routing: In Work"</em> or <em>"Pending e-Signature"</em> badge and cannot be clicked to the normal edit view. This prevents accidental edits to documents in active signature workflows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="section" id="settings">
+    <div class="section-header">
+      <div class="section-icon icon-purple">⚙️</div>
+      <h2>Settings</h2>
+      <span class="tag tag-core">Configuration</span>
+    </div>
+    <div class="section-body">
+      <p>Access Settings by clicking the <strong>⋮ menu</strong> in the panel header and selecting Settings.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-icon">👤</div>
+          <strong>Account Info</strong>
+          <span>Shows your logged-in Orcanos username and organisation.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🤖</div>
+          <strong>Anthropic API Key</strong>
+          <span>Required for AI features — Clip &amp; Add title generation, Summarize this record, and Propose Actions. Paste your <code>sk-ant-…</code> key and press Save Key. AI buttons activate immediately after saving — no reload needed. Get a key at <strong>console.anthropic.com</strong>.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">📦</div>
+          <strong>Version Info</strong>
+          <span>Shows the current Extension and Backend versions for support and troubleshooting.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">💬</div>
+          <strong>Give Feedback</strong>
+          <span>Opens a Gmail compose window pre-addressed to <strong>product@orcanos.com</strong>. Use this to report issues or suggest improvements directly to the Orcanos product team.</span>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon">🚪</div>
+          <strong>Log Out</strong>
+          <span>Clears your session from both the extension and the backend server. Your Orcanos URL is saved and pre-filled next time you log in.</span>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">🔑</span>
+        <p>The Anthropic API key is stored in <strong>chrome.storage.local</strong> — encrypted, local to your browser profile, and never transmitted to the Orcanos backend or any third-party server.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- What's New v1.0.0.246-254 -->
+  <section class="section" id="whats-new">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🎉</div>
+      <h2>What's New</h2>
+      <span class="tag tag-new">v1.0.0.246–254</span>
+    </div>
+    <div class="section-body">
+      <p>This release covers a major round of UI polish, bug fixes, and usability improvements across the entire extension.</p>
+      <div class="divider"></div>
+
+      <h3 style="color:var(--purple);margin:0 0 10px;">🎨 UI / Visual</h3>
+      <ul class="steps">
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Wireframe Action Buttons</strong><span>Add &amp; Associate, Clip &amp; Add, and Propose Actions are now transparent wireframe buttons at rest — filling with their brand color (purple, teal, orange) on hover.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Recent Items Badge</strong><span>A red dot flashes on the history icon for 2 seconds whenever a record is saved to Recent Items.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Header Alignment</strong><span>The extension header now precisely matches the height and position of other Chrome sidebar panels.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Transparent Header Buttons</strong><span>×, ←, ⋮, 🕐, ↺ are fully transparent at rest with a subtle hover highlight.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Orcanos Loader</strong><span>The loading spinner has been replaced with the official Orcanos animated loader (ajaxloader.gif).</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Recent Items Badge</strong><span>The red notification dot on the history button is now 12px — sized for optimal visibility.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Login Spinner</strong><span>Pressing Submit on the login page now shows a spinner scoped to the extension panel while connecting.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Orcanos Loader</strong><span>The loading spinner has been replaced with the official Orcanos animated loader.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Purple Scrollbars</strong><span>All scrolling areas use a unified thin 5px purple scrollbar.</span></div></li>
+      </ul>
+
+
+      <div class="divider"></div>
+      <h3 style="color:var(--purple);margin:0 0 10px;">✉️ New Feature — Update Existing Record</h3>
+      <p>A new <strong>Update Existing Record</strong> button appears on the Add &amp; Associate panel whenever you open an email. Enter any Orcanos Work Item ID and the extension will:</p>
+      <ul class="steps">
+        <li><div class="step-num" style="background:var(--purple);">1</div><div class="step-content"><strong>Look up the WI automatically</strong><span>The extension probes common WI types (Action Item, Defect, Risk, Requirement, Test Case…) to find the record — no need to specify the type.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">2</div><div class="step-content"><strong>Attach the email as .EML</strong><span>The current email is packaged as a standard .eml file and attached to the WI.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">3</div><div class="step-content"><strong>Attach all email files</strong><span>Any file attachments present in the email are also uploaded to the same WI automatically.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">4</div><div class="step-content"><strong>Save to Recent Records</strong><span>The updated WI is added to Recent Records with a direct link so you can return to it any time.</span></div></li>
+      </ul>
+      <div class="tip tip-purple">
+        <span class="tip-icon">💡</span>
+        <p>The button is available from first load — no project or record type selection needed. Just enter the WI ID and click Attach.</p>
+      </div>
+
+      <div class="divider"></div>
+      <h3 style="color:var(--purple);margin:0 0 10px;">📅 Scheduled Folder Support</h3>
+      <p>The extension now detects emails in Gmail's <strong>Scheduled</strong> folder (<code>#scheduled</code>). Subject and body are correctly captured from scheduled emails so you can create or update Orcanos records from them just like inbox emails.</p>
+
+      <div class="divider"></div>
+      <h3 style="color:var(--purple);margin:0 0 10px;">🐛 Bug Fixes</h3>
+      <ul class="steps">
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Update Existing Record — Duplicate Uploads Fixed</strong><span>A stale event listener caused the same files to be uploaded multiple times. Now uses the clone pattern to guarantee exactly one upload per confirm click.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Extension Manager Error Log Cleaned</strong><span>All <code>console.error</code> calls replaced with <code>console.warn</code> so routine operational messages no longer appear as red errors in chrome://extensions.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Scroll — Root Cause Fixed</strong><span>The intermittent scroll failure affecting View and Edit mode was traced to a one-line bug: the panel toggle was setting <code>display:block</code> instead of <code>display:flex</code> on the panel container, breaking the flex layout that bounded all scroll containers. Now fixed permanently.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Add Tag Label Removed</strong><span>The "Add Tag" label has been removed from the card view to reduce clutter.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Proposed Actions Scrolling</strong><span>The Add & Associate panel now scrolls correctly when Propose Actions generates multiple draft cards.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Show More / Show Less</strong><span>Show Less now reliably appears as a native field row at the bottom of expanded fields — fully scrollable into view.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Email Selection — Page 2+</strong><span>Selecting emails on inbox page 2 (or beyond) now correctly captures the subject and body of the selected email, not the previously viewed one.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Sent Box Subject</strong><span>Email subject is now correctly captured when opening emails from the Sent folder.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Edit Mode Submit Button</strong><span>The Submit button now reliably appears at the bottom of the Edit panel scroll area every time.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Show More / Show Less Fields</strong><span>Show Less now appears as a native field row at the bottom of the expanded list, always scrollable into view.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Non-Split Gmail Layout</strong><span>In full reading pane mode, the extension floats as a fixed overlay on the right edge — always fully visible.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Confirmation Message</strong><span>Submit result messages now cover only the extension panel area, not the full browser screen.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Back Button on Settings</strong><span>The back arrow now appears correctly on all screens that require navigation back.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Login Page Scroll</strong><span>The login page no longer scrolls via mouse wheel.</span></div></li>
+        <li><div class="step-num" style="background:#e53935;">✓</div><div class="step-content"><strong>Login Spinner</strong><span>Pressing Submit on the login page now shows a loading spinner scoped to the panel while connecting.</span></div></li>
+      </ul>
+
+      <div class="divider"></div>
+      <h3 style="color:var(--purple);margin:0 0 10px;">⚡ Dropdown Improvements</h3>
+      <ul class="steps">
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Stays Open on Mouse Move</strong><span>Dropdowns and multi-selects no longer close when the mouse moves away — they stay open until you click outside.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Auto-Focus Search</strong><span>Opening any dropdown or multi-select automatically places the cursor in the search input — start typing immediately.</span></div></li>
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>Full-Width Dropdowns</strong><span>Dropdown lists now fill the full panel width, eliminating the narrow 213px constraint that caused multi-line wrapping.</span></div></li>
+      </ul>
+
+      <div class="divider"></div>
+      <h3 style="color:var(--purple);margin:0 0 10px;">🤖 AI Features</h3>
+      <ul class="steps">
+        <li><div class="step-num" style="background:var(--purple);">✓</div><div class="step-content"><strong>API Key Auto-Refresh</strong><span>Saving an Anthropic API key in Settings now automatically reloads the UI — AI buttons appear immediately without a manual page refresh.</span></div></li>
+      </ul>
+
+      <div class="tip tip-purple" style="margin-top:16px;">
+        <span class="tip-icon">🔑</span>
+        <p>Need an API key? Visit <strong>console.anthropic.com</strong>, create a free account, and generate a key under API Keys. Paste it into Settings → Anthropic API Key → Save Key.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tips -->
+  <section class="section" id="tips">
+    <div class="section-header">
+      <div class="section-icon icon-orange">💡</div>
+      <h2>Tips &amp; Tricks</h2>
+      <span class="tag tag-new">Pro Tips</span>
+    </div>
+    <div class="section-body">
+      <ul class="steps">
+        <li>
+          <div class="step-num">✦</div>
+          <div class="step-content">
+            <strong>Get an instant AI summary of any record</strong>
+            <span>In view mode, press <em>Summarize this record</em> to get a 30-word Claude-generated summary covering all the record's key fields — great for quickly understanding an unfamiliar item without reading every field.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">🕐</div>
+          <div class="step-content">
+            <strong>Jump back to any recent record instantly</strong>
+            <span>Use the history icon in the panel header to access your last 10 viewed items — no need to find the original email again.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">💾</div>
+          <div class="step-content">
+            <strong>Project selection is remembered</strong>
+            <span>The last project and record type you chose for Add &amp; Associate or Clip &amp; Add are saved automatically — you'll find them pre-selected next time.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">🔍</div>
+          <div class="step-content">
+            <strong>Type to filter in any dropdown</strong>
+            <span>All single-select and multi-select fields in Edit mode have a search box — type a few letters to instantly narrow long option lists without scrolling.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">📎</div>
+          <div class="step-content">
+            <strong>Attachments are automatic on Add &amp; Associate</strong>
+            <span>You don't need to do anything extra — the email and all its files are attached to the new record automatically. Check the Orcanos record's attachment tab to confirm after creation.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">💛</div>
+          <div class="step-content">
+            <strong>Yellow Highlight before clicking</strong>
+            <span>Select text in the email body before pressing Add &amp; Associate. The extension captures your selection even after you click the panel (which normally clears browser selections).</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">⚡</div>
+          <div class="step-content">
+            <strong>Stream and interact</strong>
+            <span>Cards appear as they load — you can click the first card before the rest have finished loading.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">♻️</div>
+          <div class="step-content">
+            <strong>Project cache</strong>
+            <span>Project and record type lists are cached — they load instantly after the first email. Press Refresh to reload them from Orcanos if your projects have changed.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">🔁</div>
+          <div class="step-content">
+            <strong>Edit → Submit → Edit loop</strong>
+            <span>After saving, the panel returns to the read-only detail view. Press Edit again to make more changes. You can repeat this as many times as needed on the same item.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">🌙</div>
+          <div class="step-content">
+            <strong>Backend wake-up</strong>
+            <span>The backend runs on Render.com free tier and sleeps after 15 minutes of inactivity. The first request after sleep takes ~30 seconds — the extension re-authenticates automatically.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">🏷️</div>
+          <div class="step-content">
+            <strong>Tagged emails work too</strong>
+            <span>Gmail label/tag views use a different URL format — the extension correctly parses these so scanning works identically in labelled email folders.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Footer ───────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <p>Orcanos Chrome Extension &nbsp;·&nbsp; Built for <a href="https://www.orcanos.com" target="_blank">Orcanos ALM</a> &nbsp;·&nbsp;
+  Questions? Visit <a href="https://help.orcanos.com" target="_blank">help.orcanos.com</a></p>
+</footer>
+
+<script>
+  // Inject the current extension version from the manifest if available
+  try {
+    const v = chrome?.runtime?.getManifest?.()?.version;
+    if (v) document.getElementById('versionPill').textContent = 'v' + v;
+  } catch (_) {}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "checkJs": false,
+    "noEmit": true,
+    "allowJs": true,
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "include": [
+    "*.js",
+    "css/*.css"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

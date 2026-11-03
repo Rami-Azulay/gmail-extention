@@ -1,0 +1,61 @@
+{
+  "folders": [
+    {
+      "name": "Extension Source",
+      "path": "extension"
+    },
+    {
+      "name": "Docs",
+      "path": "docs"
+    }
+  ],
+  "settings": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.formatOnSave": false,
+    "editor.wordWrap": "on",
+    "files.associations": {
+      "*.js": "javascript",
+      "*.css": "css",
+      "*.html": "html",
+      "*.json": "json",
+      "*.md": "markdown"
+    },
+    "editor.rulers": [120],
+    "javascript.validate.enable": false,
+    "emmet.includeLanguages": {
+      "javascript": "html"
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/*.zip": true
+    },
+    "files.exclude": {
+      "**/*.zip": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode",
+      "ms-vscode.live-server",
+      "christian-kohler.path-intellisense",
+      "formulahendry.auto-rename-tag",
+      "pranaygp.vscode-css-peek",
+      "bradlc.vscode-tailwindcss"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Attach to Chrome Extension",
+        "type": "chrome",
+        "request": "attach",
+        "port": 9222,
+        "urlFilter": "https://mail.google.com/*",
+        "webRoot": "${workspaceFolder:Extension Source}"
+      }
+    ]
+  }
+}

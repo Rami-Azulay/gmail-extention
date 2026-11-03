@@ -1,0 +1,9 @@
+@font-face {
+    font-family: Becky;
+    src: url(./assets/fonts/Becky-Medium.woff);
+}
+
+
+*{
+    font-family: "Becky";
+}
