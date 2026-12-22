@@ -2,7 +2,7 @@
 
 Chrome MV3 extension that injects a 290px Orcanos sidebar into Gmail so users can view / edit / create
 Orcanos Work Items (WIs) from an email. Vanilla JS, no build step, no framework. Static test suite in `tests/`.
-**Current version: 1.0.0.277.** Git repo (branch `main`) — commit only when asked.
+**Current version: 1.0.0.278.** Git repo (branch `main`) — commit only when asked.
 
 ## Where things are
 | File | Role |

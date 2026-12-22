@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.0.0.278",
+    "date": "2026-12-22",
+    "changes": [
+      "🐛 **Number fields in Edit** — number fields such as E.E. (effort estimation) now appear in the Edit form and can be changed."
+    ]
+  },
+  {
     "version": "1.0.0.277",
     "date": "2026-12-22",
     "changes": [

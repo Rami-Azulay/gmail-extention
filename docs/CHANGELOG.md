@@ -1,6 +1,10 @@
 # Changelog
 
-## v1.0.0.277 — Current
+## v1.0.0.278 — Current
+- FIX: Edit form dropped `numeric` fields (e.g. E.E. effort estimation) — `createEditForm` only rendered `date`/`text`/`combobox`/`multiline`/`multiSelect`/`checkBox`, so any other type produced no input. Added an `<input type="number" step="any">` branch for `numeric` (and `number`); it uses `.inputTextFields`, so the existing change listener puts the value into `setObject` on save
+- DIAGNOSTIC: `createEditForm` logs a WARN listing fields skipped for an unsupported type (`EDIT_FORM_TYPES`)
+
+## v1.0.0.277
 - FIX: Login stored `password: collectApiData.User_pwd` (the plaintext password echoed in the QW_Login response) instead of the password the user typed. When the proxy omits `User_pwd`, `userData.password` was empty and every password-carrying call (`/createItem`, `/getdata`, `/addAttachment`, …) failed with "Missing: password", while `/getProjects` (userId only) still worked. Now stores the typed password. On startup a stored login with no password is cleared, so the user gets the login form instead of failing calls
 
 ## v1.0.0.276

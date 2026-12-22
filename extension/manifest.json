@@ -1,7 +1,7 @@
 {
   "name": "Orcanos",
   "description": "A quick way to manage and edit work item, to Orcanos platform from Gmail",
-  "version": "1.0.0.277",
+  "version": "1.0.0.278",
   "manifest_version": 3,
   "background": {
     "service_worker": "background.js",

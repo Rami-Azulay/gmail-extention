@@ -1,4 +1,4 @@
-// background.js — v1.0.0.277
+// background.js — v1.0.0.278
 //
 // Message handlers (all via chrome.runtime.onMessage):
 //

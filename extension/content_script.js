@@ -1,4 +1,4 @@
-// content_script.js — v1.0.0.277
+// content_script.js — v1.0.0.278
 //
 // Fixes carried forward from v31→v32:
 //   • missing `let` on activeBtn (implicit global / strict-mode crash)
@@ -5014,8 +5014,16 @@ function showgetDataFu(editData, collectData, item_id) {
 }
 
 // ─── createEditForm ──────────────────────────────────────────────────────
+// Field types createEditForm knows how to render — anything else is skipped.
+const EDIT_FORM_TYPES = new Set(["date", "text", "combobox", "numeric", "number", "multiline", "multiSelect", "checkBox"]);
+
 function createEditForm(selectedData) {
     LOGI("createEditForm", "Opening edit form", { fieldCount: selectedData?.length });
+    // Diagnostic: surface fields the form can't render (otherwise they vanish silently)
+    const skippedFields = (selectedData || [])
+        .filter(f => !EDIT_FORM_TYPES.has(f.type))
+        .map(f => `${f.title} (${f.type})`);
+    if (skippedFields.length) LOGW("createEditForm", "Fields not shown in edit form — unsupported type", { skippedFields });
     backHistory = backHistory.filter(i => i !== "editPageForm");
     backHistory.push("editPageForm");
 
@@ -5109,6 +5117,18 @@ function createEditForm(selectedData) {
                             class="salutation simpleDrodownData ${escapeHtml(e.ws_edit_col_name)}"
                             id="${escapeHtml(e.ws_edit_col_name)}"
                             value="${escapeHtml(useCode ? (sortedOpts.find(o => o.label === currentVal)?.code ?? "") : currentVal)}">
+                    </div>`;
+                }
+
+                // Numeric fields (e.g. E.E. effort estimation) — were silently
+                // dropped because no branch rendered them. "number" is accepted
+                // too: the API docs list both names.
+                if (e.type === "numeric" || e.type === "number") {
+                    finalElem += `<div class="searchformfld">
+                        <input type="number" step="any" class="inputTextFields textFields ${escapeHtml(e.ws_edit_col_name)}"
+                            id="${escapeHtml(e.ws_edit_col_name)}" name="textFields"
+                            value="${escapeHtml(e.Text)}">
+                        <label for="textFields">${escapeHtml(toTitleCase(e.title))}</label>
                     </div>`;
                 }
 
