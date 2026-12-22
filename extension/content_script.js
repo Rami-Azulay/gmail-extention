@@ -1,4 +1,4 @@
-// content_script.js — v1.0.0.276
+// content_script.js — v1.0.0.277
 //
 // Fixes carried forward from v31→v32:
 //   • missing `let` on activeBtn (implicit global / strict-mode crash)
@@ -6455,7 +6455,10 @@ async function loginPopup() {
                             Id:           collectApiData.Id,
                             username:     collectApiData.User_name,
                             email:        collectApiData.User_email,
-                            password:     collectApiData.User_pwd,
+                            // The password the user typed — not User_pwd from the response.
+                            // The proxy may strip User_pwd (it is the plaintext password),
+                            // which left this empty → every call failed "Missing: password".
+                            password,
                             url,
                             organization: collectApiData.Virtual_dir,
                         };
@@ -6702,7 +6705,18 @@ async function loginPopup() {
             chrome.storage.local.get(["userData", "hidePage"], items => {
                 LOGI("loginPopup", "Storage check result", { hasUserData: !!items.userData, hidePage: items.hidePage });
                 if (items.userData) {
-                    try { setTrustedOrcanosOrigin(JSON.parse(items.userData).url); } catch (_) {}
+                    try {
+                        const storedUd = JSON.parse(items.userData);
+                        if (!storedUd.password) {
+                            // Login saved before v1.0.0.277 without a password
+                            // (proxy omitted User_pwd) — every call would fail.
+                            LOGW("loginPopup", "Stored login has no password — asking user to log in again");
+                            chrome.storage.local.remove("userData");
+                            items.userData = undefined;
+                        } else {
+                            setTrustedOrcanosOrigin(storedUd.url);
+                        }
+                    } catch (_) {}
                 }
                 if (items.userData && items.hidePage === "show") {
                     LOGI("loginPopup", "User logged in + sidebar visible — injecting + running linksCollector");

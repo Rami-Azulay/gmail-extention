@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.0.0.277",
+    "date": "2026-12-22",
+    "changes": [
+      "🐛 **Missing password** — Add & Associate, Edit and Update no longer fail with \"Missing: password\" after a new login; if you see it, log in once more."
+    ]
+  },
+  {
     "version": "1.0.0.276",
     "date": "2026-12-22",
     "changes": [

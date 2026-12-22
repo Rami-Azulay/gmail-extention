@@ -1,4 +1,4 @@
-// popup.js — v1.0.0.276
+// popup.js — v1.0.0.277
 // FIX v31→v32: This file previously contained only commented-out dead code mixed with
 // raw HTML content (the popup.html source was accidentally pasted into this JS file).
 // The extension does not declare a default_popup in the manifest, so this file is never

@@ -1,6 +1,9 @@
 # Changelog
 
-## v1.0.0.276 — Current
+## v1.0.0.277 — Current
+- FIX: Login stored `password: collectApiData.User_pwd` (the plaintext password echoed in the QW_Login response) instead of the password the user typed. When the proxy omits `User_pwd`, `userData.password` was empty and every password-carrying call (`/createItem`, `/getdata`, `/addAttachment`, …) failed with "Missing: password", while `/getProjects` (userId only) still worked. Now stores the typed password. On startup a stored login with no password is cleared, so the user gets the login form instead of failing calls
+
+## v1.0.0.276
 - FEATURE: **Update** button next to Edit in the record detail view. It opens a confirm panel listing the latest visible message of the open email and that message's own attachments; **Attach** uploads them to the record via `/addAttachment`. The email goes up as a multipart `.eml` (From / To / Date / Subject, plain + HTML, `8bit`) named `<subject> - <YYYY-MM-DD HHmm>.eml` so replies in one thread don't collide. Disabled when Edit is locked or the item type is unknown. New module-level helpers: `getLatestEmailMessage`, `buildEmailEml`, `uploadEmailToRecord`, `isAttachmentUploadOk` (treats HTTP 200 + `IsSuccess:false` as a failure), `wireUpdateRecordButton`
 - FEATURE: `getEmailAttachments(root)` takes an optional root to scan a single message (default `document`, so existing callers are unchanged)
 - FIX: Restored `extension/assets/orcanos-logo-purple.png` (header logo; listed in the manifest)
