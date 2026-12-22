@@ -2,7 +2,7 @@
 
 Chrome MV3 extension that injects a 290px Orcanos sidebar into Gmail so users can view / edit / create
 Orcanos Work Items (WIs) from an email. Vanilla JS, no build step, no framework. Static test suite in `tests/`.
-**Current version: 1.0.0.275.** Git repo (branch `main`) — commit only when asked.
+**Current version: 1.0.0.276.** Git repo (branch `main`) — commit only when asked.
 
 ## Where things are
 | File | Role |
@@ -16,6 +16,7 @@ Orcanos Work Items (WIs) from an email. Vanilla JS, no build step, no framework.
 | `tests/` | Static test suite (pytest) — manifest, version sync, release notes, syntax, hard rules |
 | `run.sh` / `run.bat` | Launch the test Chrome (profile `~/.orcanos-gmail-test`, DevTools port 9222). `run.sh` hot-reloads if it's already running |
 | `deploy.sh` | Production deploy: tests → secret scan → `dist/orcanos-gmail-<ver>.zip` → commit, tag `v<ver>`, push (`--help` for flags) |
+| `install.sh` | Install / update the build into your everyday Chrome (`~/Library/Application Support/Orcanos/GmailExtension`, Load unpacked once) |
 | `tools/cdp_reload.py` | Used by `run.sh`: reloads the extension + hard-refreshes Gmail tabs over DevTools (stdlib Python) |
 
 Backend proxy (separate repo, not here): `https://orcanoschromeextension-v2.onrender.com` → Orcanos REST API.

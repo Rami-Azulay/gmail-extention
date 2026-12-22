@@ -30,6 +30,7 @@ User-visible behaviour. For implementation see ARCHITECTURE.md; AI calls are all
 - Show More / Show Less (first 5 fields visible by default)
 - View in Orcanos — direct link in new tab
 - Sign / View / Download links from the email open only if they point at the Orcanos site you logged in to
+- Update (next to Edit) — confirm panel lists the latest email message + its attachments; Attach uploads them (.eml + files) to this record
 - AI Summarize — ≤30-word summary of the record (Claude via background worker, requires Anthropic key in Settings)
 
 ## Edit Mode

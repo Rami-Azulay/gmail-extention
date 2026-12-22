@@ -1,6 +1,11 @@
 # Changelog
 
-## v1.0.0.275 — Current
+## v1.0.0.276 — Current
+- FEATURE: **Update** button next to Edit in the record detail view. It opens a confirm panel listing the latest visible message of the open email and that message's own attachments; **Attach** uploads them to the record via `/addAttachment`. The email goes up as a multipart `.eml` (From / To / Date / Subject, plain + HTML, `8bit`) named `<subject> - <YYYY-MM-DD HHmm>.eml` so replies in one thread don't collide. Disabled when Edit is locked or the item type is unknown. New module-level helpers: `getLatestEmailMessage`, `buildEmailEml`, `uploadEmailToRecord`, `isAttachmentUploadOk` (treats HTTP 200 + `IsSuccess:false` as a failure), `wireUpdateRecordButton`
+- FEATURE: `getEmailAttachments(root)` takes an optional root to scan a single message (default `document`, so existing callers are unchanged)
+- FIX: Restored `extension/assets/orcanos-logo-purple.png` (header logo; listed in the manifest)
+
+## v1.0.0.275
 - FIX (security): Email links are accepted only from the exact Orcanos origin the user logged in to (`isTrustedOrcanosUrl` / `safeOrcanosUrl`). Was `host.includes("orcanos.com")`, so a look-alike host (`orcanos.com.evil.net`) could turn the Sign / View / Download buttons into phishing links. Button handlers re-check the URL before opening
 - FIX (security): Login URL host is matched exactly against the allow-list (was a substring match, so `app.orcanos.com.evil.net` received credentials)
 - FIX (security): Untrusted data is HTML-escaped (`escapeHtml`) before `innerHTML`: AI summary and proposed actions (prompt injection via email body), Orcanos field values in cards / detail view / edit form, project and record-type labels (`formatLabel`), recent items, error text, Settings account info. `getHTMLPolicy()` is still a pass-through — escaping at the source is now required

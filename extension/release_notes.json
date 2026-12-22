@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.0.0.276",
+    "date": "2026-12-22",
+    "changes": [
+      "✨ **Update button** — a record now has an Update button next to Edit that attaches the latest email, and the files attached to it, to that record after you confirm.",
+      "🐛 **Header logo** — the purple Orcanos logo shows in the panel header again."
+    ]
+  },
+  {
     "version": "1.0.0.275",
     "date": "2026-11-03",
     "changes": [

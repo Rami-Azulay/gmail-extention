@@ -1,4 +1,4 @@
-// content_script.js — v1.0.0.275
+// content_script.js — v1.0.0.276
 //
 // Fixes carried forward from v31→v32:
 //   • missing `let` on activeBtn (implicit global / strict-mode crash)
@@ -1186,7 +1186,9 @@ function flashRecentBadge() {
 // Gmail marks each attachment with a span[download_url] attribute whose value
 // is formatted as "mimeType:filename:downloadUrl".
 // Returns an array of { filename, mimeType, url } objects.
-function getEmailAttachments() {
+// root (optional): limit the scan to one message container (e.g. the latest
+// message of a thread) instead of the whole reading pane.
+function getEmailAttachments(root = document) {
     const attachments = [];
     const seen        = new Set();
 
@@ -1214,7 +1216,7 @@ function getEmailAttachments() {
     // NOTE: filename may contain colons (e.g. "Report: Q1.pdf"), so we split
     // on the first colon for mimeType and the LAST occurrence of ":https://"
     // (or ":http://") to isolate the URL, treating everything in between as filename.
-    document.querySelectorAll("span[download_url]").forEach(span => {
+    root.querySelectorAll("span[download_url]").forEach(span => {
         const raw        = span.getAttribute("download_url") || "";
         const firstColon = raw.indexOf(":");
         if (firstColon === -1) return;
@@ -1237,7 +1239,7 @@ function getEmailAttachments() {
 
     // Fallback: .aQy spans for filename + sibling download link
     if (attachments.length === 0) {
-        document.querySelectorAll(".aV3").forEach(container => {
+        root.querySelectorAll(".aV3").forEach(container => {
             const nameEl    = container.querySelector(".aQy");
             const downloadA = container.querySelector("a[href*='mail.google.com']");
             if (nameEl && downloadA) {
@@ -1276,6 +1278,275 @@ async function fetchAttachmentViaBackground(url, filename) {
         binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
     }
     return { base64: btoa(binary), mimeType, filename };
+}
+
+// ─── Update record from email (detail view "Update" button) ──────────────
+// Attaches the most recent message of the open email (as .eml) plus that
+// message's own file attachments to the record shown in the detail view.
+let _updateRecordSnapshot = null;  // { itemId, itemTypeCode, msg, attachments } — captured when Update is clicked
+let _updateRecordBusy     = false; // an upload is running (blocks a second confirm)
+let _updateRecordViewId   = "";    // item id of the detail view currently rendered
+
+// Finds the most recent (last visible) message of the email open in Gmail.
+// Hidden bodies are skipped — Gmail keeps previously opened threads in the DOM.
+// Returns { bodyEl, msgEl, subject } or null when no email is open.
+function getLatestEmailMessage() {
+    const isVisible = el => el.getClientRects().length > 0;
+    let bodyEl = null;
+    for (const sel of [".AO", ".adn", ".AD"]) {
+        const pane = document.querySelector(sel);
+        if (!pane) continue;
+        const bodies = Array.from(pane.querySelectorAll(".a3s.aiL")).filter(isVisible);
+        if (bodies.length) { bodyEl = bodies[bodies.length - 1]; break; }
+    }
+    if (!bodyEl) return null;
+
+    // Message container — holds the sender, date and the attachment strip
+    const msgEl = bodyEl.closest(".adn") || bodyEl.closest(".gs") || bodyEl.parentElement;
+
+    // Subject: nearest thread header above this body (scoped, not the global .hP)
+    let subject = "";
+    for (let el = bodyEl.parentElement; el && !subject; el = el.parentElement) {
+        subject = el.querySelector("h2.hP")?.textContent?.trim() || "";
+    }
+    subject = subject || _snapSubject || "Email";
+    return { bodyEl, msgEl, subject };
+}
+
+// Builds an RFC 822 .eml (plain + HTML parts) for one Gmail message.
+// Returns { emlFileName, emlContent }.
+function buildEmailEml(msg) {
+    const { bodyEl, msgEl, subject } = msg;
+    const oneLine = v => String(v || "").replace(/[\r\n]+/g, " ").trim(); // no header injection
+
+    const senderEl    = msgEl?.querySelector(".gD[email]");
+    const senderName  = oneLine(senderEl?.getAttribute("name"));
+    const senderEmail = oneLine(senderEl?.getAttribute("email"));
+    const toList      = Array.from(msgEl?.querySelectorAll(".g2[email]") || [])
+        .map(el => oneLine(el.getAttribute("email"))).filter(Boolean);
+    const dateEl      = msgEl?.querySelector(".g3");
+    const emailDate   = oneLine(dateEl?.getAttribute("title") || dateEl?.textContent) || new Date().toUTCString();
+
+    const plainText = bodyEl?.innerText?.trim() || subject;
+    const htmlBody  = bodyEl?.innerHTML?.trim() || "";
+    const boundary  = `----=_Part_${Date.now()}_Orcanos`;
+
+    const emlContent = [
+        "MIME-Version: 1.0",
+        `Date: ${emailDate}`,
+        `From: ${senderName ? `${senderName} <${senderEmail}>` : senderEmail}`,
+        ...(toList.length ? [`To: ${toList.join(", ")}`] : []),
+        `Subject: ${oneLine(subject)}`,
+        `Content-Type: multipart/alternative; boundary="${boundary}"`,
+        "",
+        `--${boundary}`,
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: 8bit",
+        "",
+        plainText,
+        "",
+        `--${boundary}`,
+        "Content-Type: text/html; charset=UTF-8",
+        "Content-Transfer-Encoding: 8bit",
+        "",
+        htmlBody,
+        "",
+        `--${boundary}--`,
+    ].join("\r\n");
+
+    // Date-stamp the file name so several replies of one thread don't collide
+    const parsed  = new Date(emailDate);
+    const stamp   = (isNaN(parsed) ? new Date() : parsed);
+    const pad     = n => String(n).padStart(2, "0");
+    const dateTag = `${stamp.getFullYear()}-${pad(stamp.getMonth() + 1)}-${pad(stamp.getDate())} ${pad(stamp.getHours())}${pad(stamp.getMinutes())}`;
+    const safe    = subject.replace(/[^a-zA-Z0-9 _\-]/g, "").trim().substring(0, 80) || "email";
+    return { emlFileName: `${safe} - ${dateTag}.eml`, emlContent };
+}
+
+// /addAttachment answers HTTP 200 with IsSuccess:false on refusal — check both.
+async function isAttachmentUploadOk(res) {
+    const text = await res.text().catch(() => "");
+    if (!res.ok) return false;
+    try {
+        const j = JSON.parse(text);
+        if (j?.IsSuccess === false || j?.data?.IsSuccess === false) return false;
+    } catch (_) { /* non-JSON body — rely on HTTP status */ }
+    return true;
+}
+
+// Uploads the snapshotted email (.eml) + its attachments to snap.itemId.
+// onProgress(msg) gets human-readable progress. Returns { uploaded, failed[], total }.
+async function uploadEmailToRecord(ud, snap, onProgress) {
+    const { itemId, itemTypeCode, msg, attachments } = snap;
+    const { emlFileName, emlContent } = buildEmailEml(msg);
+
+    // Fetch attachment binaries first — Gmail download tokens are short-lived
+    if (attachments.length) onProgress(`Fetching ${attachments.length} attachment(s) from email…`);
+    const prefetched = await Promise.all(attachments.map(async att => {
+        try {
+            const fetched = await fetchAttachmentViaBackground(att.url, att.filename);
+            return { name: att.filename, content: fetched.base64, isBase64: true };
+        } catch (e) {
+            LOGW("updateRecord", "Attachment fetch failed", { filename: att.filename, error: e.message });
+            return { name: att.filename, content: null, isBase64: true };
+        }
+    }));
+
+    const files  = [{ name: emlFileName, content: emlContent, isBase64: false }, ...prefetched];
+    const failed = [];
+    let uploaded = 0;
+    for (const [i, f] of files.entries()) {
+        onProgress(`Uploading ${i + 1}/${files.length}: ${f.name}`);
+        if (f.content == null) { failed.push(f.name); continue; }
+        try {
+            const res = await uploadAttachmentFile(f.name, f.content, f.isBase64, ud, itemId, itemTypeCode);
+            if (await isAttachmentUploadOk(res)) {
+                uploaded++;
+                LOGI("updateRecord", "File attached", { itemId, file: f.name });
+            } else {
+                failed.push(f.name);
+                LOGW("updateRecord", "File upload refused", { itemId, file: f.name, status: res.status });
+            }
+        } catch (e) {
+            failed.push(f.name);
+            LOGE("updateRecord", "File upload error", { itemId, file: f.name, error: e.message });
+        }
+    }
+    return { uploaded, failed, total: files.length };
+}
+
+function setUpdateRecordStatus(itemId, msg, kind = "") {
+    if (String(itemId) !== String(_updateRecordViewId)) return; // user moved to another record
+    const el = document.getElementById("updateRecordStatus");
+    if (!el) return;
+    el.style.display = msg ? "block" : "none";
+    el.className     = "addAssociateStatus" + (kind ? ` addAssociateStatus--${kind}` : "");
+    el.textContent   = msg;
+}
+
+function closeUpdateRecordPanel() {
+    const panel = document.getElementById("updateRecordPanel");
+    if (panel) panel.style.display = "none";
+    if (!_updateRecordBusy) _updateRecordSnapshot = null;
+}
+
+// Update clicked → snapshot the latest message and show what will be attached.
+function openUpdateRecordPanel(itemId, itemTypeCode) {
+    const panel   = document.getElementById("updateRecordPanel");
+    const list    = document.getElementById("updateRecordList");
+    const confirm = document.getElementById("updateRecordConfirmBtn");
+    if (!panel || !list || !confirm) return;
+    if (panel.style.display === "flex" && !_updateRecordBusy) { closeUpdateRecordPanel(); return; }
+    panel.style.display = "flex";
+    list.replaceChildren();
+    setUpdateRecordStatus(itemId, "");
+
+    if (_updateRecordBusy) {
+        confirm.disabled = true;
+        setUpdateRecordStatus(itemId, "An upload is already in progress — please wait.");
+        return;
+    }
+
+    const msg = getLatestEmailMessage();
+    if (!msg) {
+        confirm.disabled = true;
+        setUpdateRecordStatus(itemId, "Open an email in Gmail first, then click Update.", "error");
+        return;
+    }
+    const attachments = getEmailAttachments(msg.msgEl);
+    _updateRecordSnapshot = { itemId, itemTypeCode, msg, attachments };
+    LOGI("updateRecord", "Panel opened", { itemId, itemTypeCode, subject: msg.subject, attachments: attachments.length });
+
+    // Built with textContent — email-derived values never touch innerHTML
+    const addRow = (icon, text) => {
+        const li = document.createElement("li");
+        const ic = document.createElement("span");
+        ic.className   = "material-symbols-outlined";
+        ic.textContent = icon;
+        const tx = document.createElement("span");
+        tx.className   = "updateRecordPanel__name";
+        tx.textContent = text;
+        tx.title       = text;
+        li.append(ic, tx);
+        list.appendChild(li);
+    };
+    addRow("mail", msg.subject);
+    attachments.forEach(a => addRow("attach_file", a.filename));
+
+    confirm.disabled    = false;
+    confirm.textContent = attachments.length
+        ? `Attach email + ${attachments.length} file${attachments.length > 1 ? "s" : ""}`
+        : "Attach email";
+}
+
+// Attach clicked → upload the snapshot captured when the panel opened.
+function confirmUpdateRecord() {
+    const snap = _updateRecordSnapshot;
+    if (!snap || _updateRecordBusy) return;
+    if (!snap.msg.bodyEl.isConnected) {
+        setUpdateRecordStatus(snap.itemId, "That email is no longer open — click Update again.", "error");
+        return;
+    }
+    _updateRecordBusy = true;
+    const setBusyUi = busy => {
+        ["updateRecordConfirmBtn", "updateRecordCancelBtn", "updateRecordBtn"].forEach(id => {
+            const b = document.getElementById(id);
+            if (b && b.dataset.locked !== "1") b.disabled = busy;
+        });
+    };
+    setBusyUi(true);
+
+    let succeeded = false;
+    chrome.storage.local.get(["userData"], async items => {
+        try {
+            if (!items.userData) {
+                setUpdateRecordStatus(snap.itemId, "Session lost — please log in again.", "error");
+                return;
+            }
+            const ud = JSON.parse(items.userData);
+            LOGI("updateRecord", "Uploading email to record", { itemId: snap.itemId, itemTypeCode: snap.itemTypeCode });
+            const r = await uploadEmailToRecord(ud, snap, m => setUpdateRecordStatus(snap.itemId, m));
+            LOGI("updateRecord", "Done", { itemId: snap.itemId, ...r });
+
+            if (!r.failed.length) {
+                succeeded = true;
+                setUpdateRecordStatus(snap.itemId, `✓ Record #${snap.itemId} updated — ${r.uploaded} file(s) attached.`, "ok");
+                setTimeout(() => {
+                    if (_updateRecordSnapshot === snap) closeUpdateRecordPanel();
+                }, 4000);
+            } else {
+                setUpdateRecordStatus(snap.itemId,
+                    `${r.uploaded}/${r.total} attached. Failed: ${r.failed.join(", ")}`, "error");
+            }
+        } catch (e) {
+            LOGE("updateRecord", "Update failed", { itemId: snap.itemId, error: e.message });
+            setUpdateRecordStatus(snap.itemId, "Update failed: " + e.message, "error");
+        } finally {
+            _updateRecordBusy = false;
+            setBusyUi(false);
+            // Done — don't let a second click re-upload the same files
+            const c = document.getElementById("updateRecordConfirmBtn");
+            if (succeeded && c && _updateRecordSnapshot === snap) c.disabled = true;
+        }
+    });
+}
+
+// Called from showgetDataFu on every render — elements are fresh each time,
+// so listeners never stack.
+function wireUpdateRecordButton(itemId, itemTypeCode, locked) {
+    _updateRecordViewId = String(itemId);
+    const btn = document.getElementById("updateRecordBtn");
+    if (!btn) return;
+    if (locked || !itemTypeCode) {
+        btn.disabled       = true;
+        btn.dataset.locked = "1";
+        btn.title    = locked ? "This record is locked" : "Record type unknown — cannot attach";
+        LOGW("updateRecord", "Update disabled", { itemId, itemTypeCode, locked });
+        return;
+    }
+    btn.addEventListener("click", () => openUpdateRecordPanel(itemId, itemTypeCode));
+    document.getElementById("updateRecordCancelBtn")?.addEventListener("click", closeUpdateRecordPanel);
+    document.getElementById("updateRecordConfirmBtn")?.addEventListener("click", confirmUpdateRecord);
 }
 
 // ─── wireAaCombo ─────────────────────────────────────────────────────────
@@ -4155,8 +4426,20 @@ function showgetDataFu(editData, collectData, item_id) {
         </div>
         <div class="leadInfo_outer">
             <h5>Record Info</h5>
-            <button id="editBtn">Edit</button>
-            <button id="signBtn">Sign</button>
+            <div class="leadInfo_actions">
+                <button id="editBtn">Edit</button>
+                <button id="signBtn">Sign</button>
+                <button type="button" id="updateRecordBtn" title="Attach the latest email and its attachments to this record">Update</button>
+            </div>
+        </div>
+        <div class="updateRecordPanel" id="updateRecordPanel" style="display:none;">
+            <div class="updateRecordPanel__title">Attach to this record</div>
+            <ul class="updateRecordPanel__list" id="updateRecordList"></ul>
+            <div id="updateRecordStatus" class="addAssociateStatus"></div>
+            <div class="updateRecordPanel__actions">
+                <button type="button" id="updateRecordCancelBtn" class="updateRecordPanel__cancel">Cancel</button>
+                <button type="button" id="updateRecordConfirmBtn" class="updateRecordPanel__confirm">Attach email</button>
+            </div>
         </div>
         <div class="associate_outer" id="summarizeBtn">
             <div class="claudeIcon">
@@ -4276,6 +4559,12 @@ function showgetDataFu(editData, collectData, item_id) {
         loaderContainer.style.display         = "block";
         createEditForm(editData);
     });
+
+    // ── Update: attach latest email + its attachments to this record ──────
+    const viewItemType = newItemArray.find(
+        m => String(m.ItemId) === String(item_id) && m.Item
+    )?.Item || editData?.type || "";
+    wireUpdateRecordButton(item_id, viewItemType, disabledBtn);
 
     // ── Show More / Show Less fields toggle ───────────────────────────────
     const showMoreBtn    = document.getElementById("showMoreBtn");

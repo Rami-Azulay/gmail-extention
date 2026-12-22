@@ -1,4 +1,4 @@
-// release_notes.js — v1.0.0.275
+// release_notes.js — v1.0.0.276
 // Renders release_notes.json into release_notes.html.
 // Change strings support **bold** and [text](https://…) links (http/https only,
 // opened in a new tab). Everything else is HTML-escaped.
