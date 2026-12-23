@@ -1,6 +1,9 @@
 # Changelog
 
-## v1.0.0.278 — Current
+## v1.0.0.279 — Current
+- FIX: New records took the subject (and possibly the body) of a previously opened email until Gmail was fully refreshed. Causes: (1) the `hashchange` / `pushState` handlers cleared `_lastClickedSubject` right after the row click captured it, since the click itself triggers that navigation; (2) the fallbacks read hidden threads Gmail keeps in the DOM — global `document.querySelector(".hP")`, and the last `.a3s.aiL` in `.AO`; (3) the "selected row" fallback used `.zA.yO`, which marks a *read* row, so it returned the first read email in the list. Now the clicked subject survives its own navigation (same hash, ≤ 5 s — `clearStaleClickedSubject`), the next fallback is the visible `h2.hP`, body/subject fallbacks skip hidden nodes (`isElVisible`), and `.zA.yO` is gone. `initAddAssociatePanel` logs which source the subject came from
+
+## v1.0.0.278
 - FIX: Edit form dropped `numeric` fields (e.g. E.E. effort estimation) — `createEditForm` only rendered `date`/`text`/`combobox`/`multiline`/`multiSelect`/`checkBox`, so any other type produced no input. Added an `<input type="number" step="any">` branch for `numeric` (and `number`); it uses `.inputTextFields`, so the existing change listener puts the value into `setObject` on save
 - DIAGNOSTIC: `createEditForm` logs a WARN listing fields skipped for an unsupported type (`EDIT_FORM_TYPES`)
 

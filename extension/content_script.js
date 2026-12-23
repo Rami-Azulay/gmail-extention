@@ -1,4 +1,4 @@
-// content_script.js — v1.0.0.278
+// content_script.js — v1.0.0.279
 //
 // Fixes carried forward from v31→v32:
 //   • missing `let` on activeBtn (implicit global / strict-mode crash)
@@ -99,6 +99,22 @@ let _workItemsCache = {};    // { [projectId]: [...] }
 // from a previous email never carry over.
 let _savedSelection = null;  // { text, range: { startContainer, startOffset, endContainer, endOffset } } | null
 let _lastClickedSubject = ""; // Subject captured from the .zA row at click time — always correct
+let _lastClickedAt      = 0;  // when _lastClickedSubject was captured (ms)
+let _clickNavHash       = null; // the URL hash the click navigated to (set on first navigation after it)
+// The row click itself triggers hashchange/pushState a moment later; those
+// handlers must not wipe the subject the click just captured. The subject is
+// kept only while the URL is still the one that click opened, and only for
+// CLICK_SUBJECT_TTL_MS — any other navigation (j/k keys, back, folder) clears it.
+const CLICK_SUBJECT_TTL_MS = 5000;
+function clearStaleClickedSubject() {
+    const fresh = Date.now() - _lastClickedAt <= CLICK_SUBJECT_TTL_MS;
+    if (fresh && _clickNavHash === null) _clickNavHash = window.location.hash; // the click's own navigation
+    if (!fresh || window.location.hash !== _clickNavHash) _lastClickedSubject = "";
+}
+// Gmail keeps previously opened threads in the DOM (hidden) — only trust visible nodes.
+function isElVisible(el) {
+    return !!el && el.getClientRects().length > 0;
+}
 let _snapSubject = "";        // Email subject snapshotted synchronously in initAddAssociatePanel
 let _snapBodyEl  = null;      // Email body element snapshotted synchronously in initAddAssociatePanel
 
@@ -474,6 +490,8 @@ function startEmailListObserver() {
                              || "";
             if (rowSubject) {
                 _lastClickedSubject = rowSubject;
+                _lastClickedAt      = Date.now();
+                _clickNavHash       = null;
                 LOGI("emailRowClick", "Captured subject from row", { rowSubject });
             }
 
@@ -609,8 +627,9 @@ chrome.runtime.onMessage.addListener(function (msg) {
         _orig(...args);
         LOGI("pushState", "history.pushState intercepted", { newUrl: args[2] });
         linksData = "";
-        // Clear stale subject/body on every SPA navigation
-        _lastClickedSubject = "";
+        // Clear stale subject/body on every SPA navigation — except a subject
+        // the row click captured just now (this navigation is that click's)
+        clearStaleClickedSubject();
         _snapSubject        = "";
         _snapBodyEl         = null;
         checkMailId();
@@ -646,7 +665,10 @@ window.addEventListener("hashchange", function () {
     // The stale subject from an inbox email was bleeding into Drafts/Scheduled/
     // Search because the clear only ran when !mailId, but those folders always
     // produce a valid mailId, so the clear was skipped.
-    _lastClickedSubject = "";
+    // v1.0.0.279: a subject captured by a row click < CLICK_SUBJECT_TTL_MS ago
+    // is kept — this hashchange IS that click's navigation. Clearing it here
+    // made every new record fall back to a stale (hidden) thread's subject.
+    clearStaleClickedSubject();
     _snapSubject        = "";
     _snapBodyEl         = null;
 
@@ -1291,12 +1313,11 @@ let _updateRecordViewId   = "";    // item id of the detail view currently rende
 // Hidden bodies are skipped — Gmail keeps previously opened threads in the DOM.
 // Returns { bodyEl, msgEl, subject } or null when no email is open.
 function getLatestEmailMessage() {
-    const isVisible = el => el.getClientRects().length > 0;
     let bodyEl = null;
     for (const sel of [".AO", ".adn", ".AD"]) {
         const pane = document.querySelector(sel);
         if (!pane) continue;
-        const bodies = Array.from(pane.querySelectorAll(".a3s.aiL")).filter(isVisible);
+        const bodies = Array.from(pane.querySelectorAll(".a3s.aiL")).filter(isElVisible);
         if (bodies.length) { bodyEl = bodies[bodies.length - 1]; break; }
     }
     if (!bodyEl) return null;
@@ -1938,7 +1959,7 @@ function initAddAssociatePanel() {
         for (const sel of [".AO", ".adn", ".AD"]) {  // .AD = scheduled/compose pane
             const pane = document.querySelector(sel);
             if (!pane) continue;
-            const bodies = Array.from(pane.querySelectorAll(".a3s.aiL"));
+            const bodies = Array.from(pane.querySelectorAll(".a3s.aiL")).filter(isElVisible);
             if (bodies.length) { _snapBodyEl = bodies[bodies.length - 1]; break; }
         }
         if (!_snapBodyEl) _snapBodyEl = document.querySelector(".AO")
@@ -1951,10 +1972,21 @@ function initAddAssociatePanel() {
     // regardless of page, view, or Gmail's async .hP update timing.
     // Fall back to thread-scoped .hP, then global .hP.
     _snapSubject = _lastClickedSubject || "";  // reset module-level variable
+    if (_snapSubject) LOGI("initAddAssociatePanel", "Subject from clicked row", { _snapSubject });
 
     if (!_snapSubject) {
-        // Try to read subject from the currently selected/open .zA row
-        const selectedRow = document.querySelector(".zA.yO") || document.querySelector(".zA.btb");
+        // Header of the thread that is actually on screen. Hidden threads
+        // Gmail keeps from earlier opens are skipped (they caused stale subjects).
+        const visibleHeader = Array.from(document.querySelectorAll("h2.hP")).find(isElVisible);
+        _snapSubject = visibleHeader?.textContent?.trim() || "";
+        if (_snapSubject) LOGI("initAddAssociatePanel", "Subject from visible thread header", { _snapSubject });
+    }
+
+    if (!_snapSubject) {
+        // Try to read subject from the currently focused .zA row.
+        // (.zA.yO was removed — yO marks a READ row, not the selected one,
+        // so it returned the first read email in the list.)
+        const selectedRow = document.querySelector(".zA.btb");
         if (selectedRow) {
             const sp = selectedRow.querySelector(".y6 span[data-thread-id]")
                     || selectedRow.querySelector(".y6 span")
@@ -1998,8 +2030,11 @@ function initAddAssociatePanel() {
     }
 
     if (!_snapSubject) {
-        // Last resort: global .hP — may be stale on P2 but better than nothing
-        _snapSubject = document.querySelector(".hP")?.textContent?.trim() || "";
+        // Last resort: any visible .hP, then global .hP
+        const anyHp = Array.from(document.querySelectorAll(".hP")).find(isElVisible)
+                   || document.querySelector(".hP");
+        _snapSubject = anyHp?.textContent?.trim() || "";
+        if (_snapSubject) LOGW("initAddAssociatePanel", "Subject from last-resort .hP", { _snapSubject });
     }
 
     LOGI("initAddAssociatePanel", "Synchronous email snapshot", {

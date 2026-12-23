@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.0.0.279",
+    "date": "2026-12-23",
+    "changes": [
+      "🐛 **Wrong email title** — Add & Associate now names the new record after the email you opened, not an email you looked at earlier, without refreshing Gmail."
+    ]
+  },
+  {
     "version": "1.0.0.278",
     "date": "2026-12-22",
     "changes": [
